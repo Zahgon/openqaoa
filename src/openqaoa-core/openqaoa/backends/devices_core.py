@@ -37,14 +37,10 @@ class DeviceLocal(DeviceBase):
         self.device_location = "local"
 
     def check_connection(self) -> bool:
-        if self.device_name in SUPPORTED_LOCAL_SIMULATORS:
-            return True
-        else:
-            return False
+        pass
 
     def connectivity(self, n_qubits: int) -> List[List[int]]:
         """
         The number of qubits for simulators depend on the problem
         """
-        G = nx.complete_graph(n_qubits)
-        return list(G.edges())
+        pass

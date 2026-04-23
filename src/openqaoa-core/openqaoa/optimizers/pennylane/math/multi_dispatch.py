@@ -183,32 +183,7 @@ def multi_dispatch(argnum=None, tensor_list=None):
 
     def decorator(fn):
         @functools.wraps(fn)
-        def wrapper(*args, **kwargs):
-            argnums = argnum if argnum is not None else list(range(len(args)))
-            tensor_lists = tensor_list if tensor_list is not None else []
-
-            if not isinstance(argnums, Sequence):
-                argnums = [argnums]
-            if not isinstance(tensor_lists, Sequence):
-                tensor_lists = [tensor_lists]
-
-            dispatch_args = []
-
-            for a in argnums:
-                # Only use extend if the marked argument really
-                # is a (native) python Sequence
-                if a in tensor_lists and isinstance(args[a], (list, tuple)):
-                    dispatch_args.extend(args[a])
-                else:
-                    dispatch_args.append(args[a])
-
-            interface = kwargs.pop("like", None)
-            interface = interface or _multi_dispatch(dispatch_args)
-            kwargs["like"] = interface
-
-            return fn(*args, **kwargs)
-
-        return wrapper
+        pass
 
     return decorator
 

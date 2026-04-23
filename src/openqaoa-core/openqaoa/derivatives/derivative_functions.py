@@ -392,44 +392,7 @@ def __gradient(args, backend_obj, params, logger, variance):
         out:
             Gradient and its variance.
         """
-
-        # get value of eta, the function to get counts, hamiltonian, and alpha
-        fun = update_and_get_counts(backend_obj, params, logger)
-        hamiltonian = backend_obj.qaoa_descriptor.cost_hamiltonian
-        alpha = backend_obj.cvar_alpha
-
-        # get counts f(x+eta/2) and f(x-eta/2)
-        counts_i_dict = fun(args - vect_eta, n_shots=n_shots)
-        counts_f_dict = fun(args + vect_eta, n_shots=n_shots)
-
-        # compute cost for each state in the counts dictionaries
-        costs_dict = {
-            key: cost_function({key: 1}, hamiltonian, alpha)
-            for key in counts_i_dict.keys() | counts_f_dict.keys()
-        }
-
-        # for each count get the cost and create a list of shot costs
-        eval_i_list = [
-            costs_dict[key]
-            for key, value in counts_i_dict.items()
-            for _ in range(value)
-        ]
-        eval_f_list = [
-            costs_dict[key]
-            for key, value in counts_f_dict.items()
-            for _ in range(value)
-        ]
-
-        # check if the number of shots used in the simulator / QPU is equal to n_shots
-        assert (
-            len(eval_i_list) == n_shots and len(eval_f_list) == n_shots
-        ), "This backend does not support changing the number of shots."
-
-        # compute a list of gradients of one shot cost
-        grad_list = np.real(constant * (np.array(eval_f_list) - np.array(eval_i_list)))
-
-        # return average and variance for the gradient for this argument
-        return np.mean(grad_list), np.var(grad_list)
+        pass
 
     def fun(vect_eta, constant, n_shots=None):
         """
@@ -496,38 +459,7 @@ def grad_fd(backend_obj, params, gradient_options, logger, variance: bool = Fals
 
     def grad_fd_func(args, n_shots=None):
         # get the function to compute the gradient and its variance
-        __gradient_function = __gradient(args, backend_obj, params, logger, variance)
-
-        # if n_shots is int or None create a list with len of args
-        # (if it is none, it will use the default n_shots)
-        n_shots_list = __create_n_shots_list(len(args), n_shots)
-
-        # lists of gradients and variances for each argument, initialized with zeros
-        grad, var = np.zeros(len(args)), np.zeros(len(args))
-
-        for i in range(len(args)):
-            # vector and constant to compute the gradient for the i-th argument
-            vect_eta = np.zeros(len(args))
-            vect_eta[i] = eta / 2
-            const = 1 / eta
-
-            # Finite diff. calculation of gradient
-            grad[i], var[i] = __gradient_function(
-                vect_eta, const, n_shots_list[i]
-            )  # const*[f(args + vect_eta) - f(args - vect_eta)]
-
-        # if variance is True, add the number of shots per argument to the logger
-        if variance:
-            logger.log_variables({"n_shots": n_shots_list})
-
-        if variance:
-            return (
-                grad,
-                var,
-                2 * sum(n_shots_list),
-            )  # return gradient, variance, and total number of shots
-        else:
-            return grad  # return gradient
+        pass
 
     return grad_fd_func
 
@@ -599,75 +531,7 @@ def grad_ps(
 
     def grad_ps_func(args, n_shots=None):
         # Convert standard to extended parameters before applying parameter shift
-        args_ext = params.convert_to_ext(args)
-
-        # get the function to compute the gradient and its variance
-        __gradient_function = __gradient(
-            args_ext, backend_obj, params_ext, logger, variance
-        )
-
-        # we call the function that returns the number of shots for each extended parameter,
-        # giving the number of shots for each standard parameter (n_shots)
-        n_shots_list = __create_n_shots_ext_list(
-            len(args), n_associated_params, n_shots
-        )
-
-        # compute the gradient (and variance) of all extended parameters
-        # with the stochastic parameter shift method lists of gradients and variances
-        # for each argument (extended), initialized with zeros
-        grad_ext, var_ext = np.zeros(len(args_ext)), np.zeros(len(args_ext))
-        # variable to count the number of shots used
-        n_shots_used = 0
-        # Apply parameter shifts
-        for i, sample_param_bool in enumerate(__sample_params()):
-            # __sample_params is only relevant if stochastic=True, if stochastic=False
-            # we loop over all extended parameters. __sample_params() returns a list with True or False
-            # for each extended parameter (`i` is the index of the extended parameter,
-            # and `sample_param_bool` is True if the parameter is sampled)
-            if not sample_param_bool:
-                # (only relevant if stochastic=True) if the parameter is not
-                # sampled (`sample_param_bool==False`), skip it
-                continue
-            r = coeffs_list[i]
-            vect_eta = np.zeros(len(args_ext))
-            vect_eta[i] = np.pi / (4 * r)
-            grad_ext[i], var_ext[i] = __gradient_function(
-                vect_eta, r, n_shots_list[i]
-            )  # r*[f(args + vect_eta) - f(args - vect_eta)]
-            n_shots_used += (
-                n_shots_list[i] * 2 if n_shots_list[i] != None else 0
-            )  # we multiply by 2 because we call the function twice to compute the gradient
-
-        ## convert extended form back into standard form
-        # sum all the gradients for each parameter of each coefficient according to the indices in l,
-        # and rehape the array to 4 rows and p columns, first row is mixer_1q, second is mixer_2q,
-        # third is cost_1q, fourth is cost_2q
-        grad = np.array(
-            [np.sum(grad_ext[l[i] : l[i + 1]]) for i in range(len(l) - 1)]
-        ).reshape(4, params.p)
-        # summing 1q with 2q gradients (first row with second row, third row with fourth row),
-        # to get the gradient for each parameter in the standard form
-        grad = np.concatenate(
-            (grad[0] + grad[1], grad[2] + grad[3])
-        )  # now we have the gradient in the standard form (one gradient for each standard parameter)
-        # repeat the same for the variances
-        var = np.array(
-            [np.sum(var_ext[l[i] : l[i + 1]]) for i in range(len(l) - 1)]
-        ).reshape(4, params.p)
-        var = np.concatenate((var[0] + var[1], var[2] + var[3]))
-
-        # if variance is True, add the number of shots per argument (standard) to the logger
-        if variance:
-            logger.log_variables({"n_shots": __create_n_shots_list(len(args), n_shots)})
-
-        if variance:
-            return (
-                grad,
-                var,
-                n_shots_used,
-            )  # return gradient, variance, and total number of shots
-        else:
-            return grad  # return gradient
+        pass
 
     def __sample_params():
         """
@@ -749,28 +613,7 @@ def grad_spsa(backend_obj, params, gradient_options, logger, variance: bool = Fa
 
     def grad_spsa_func(args, n_shots=None):
         # if variance is True, add the number of shots per argument to the logger
-        if variance:
-            logger.log_variables({"n_shots": [n_shots]})
-
-        # get the function to compute the gradient and its variance
-        __gradient_function = __gradient(args, backend_obj, params, logger, variance)
-
-        # vector and constant to compute the gradient and its variance
-        delta = 2 * np.random.randint(0, 2, size=len(args)) - 1
-        vector_eta = delta * eta / 2
-        const = 1 / eta
-
-        # compute the gradient and its variance: const*[f(args + vect_eta) - f(args - vect_eta)]
-        grad, var = __gradient_function(vector_eta, const, n_shots)
-
-        if variance:
-            return (
-                grad * delta,
-                var * np.abs(delta),
-                2 * n_shots,
-            )  # return the gradient, its variance and the total number of shots
-        else:
-            return grad * delta  # return the gradient
+        pass
 
     return grad_spsa_func
 
@@ -802,33 +645,6 @@ def hessian_fd(backend_obj, params, hessian_options, logger):
     fun = update_and_compute_expectation(backend_obj, params, logger)
 
     def hessian_fd_func(args):
-        hess = np.zeros((len(args), len(args)))
-
-        for i in range(len(args)):
-            for j in range(len(args)):
-                vect_eta1 = np.zeros(len(args))
-                vect_eta2 = np.zeros(len(args))
-                vect_eta1[i] = 1
-                vect_eta2[j] = 1
-
-                if i == j:
-                    # Central diff. hessian diagonals (https://v8doc.sas.com/sashtml/ormp/chap5/sect28.htm)
-                    hess[i][i] = (
-                        -fun(args + 2 * eta * vect_eta1)
-                        + 16 * fun(args + eta * vect_eta1)
-                        - 30 * fun(args)
-                        + 16 * fun(args - eta * vect_eta1)
-                        - fun(args - 2 * eta * vect_eta1)
-                    ) / (12 * eta**2)
-                # grad_diff[i] = (grad_fd_ext(params + (eta/2)*vect_eta)[i] - grad_fd_ext(params - (eta/2)*vect_eta)[i])/eta
-                else:
-                    hess[i][j] = (
-                        fun(args + eta * vect_eta1 + eta * vect_eta2)
-                        - fun(args + eta * vect_eta1 - eta * vect_eta2)
-                        - fun(args - eta * vect_eta1 + eta * vect_eta2)
-                        + fun(args - eta * vect_eta1 - eta * vect_eta2)
-                    ) / (4 * eta**2)
-
-        return hess
+        pass
 
     return hessian_fd_func

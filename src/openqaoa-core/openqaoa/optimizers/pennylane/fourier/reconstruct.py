@@ -59,41 +59,7 @@ def _reconstruct_equ(fun, num_frequency, x0=None, f0=None, interface=None):
         This function is a purely classical function. Furthermore, it is fully
         differentiable.
     """
-    if not abs(int(num_frequency)) == num_frequency:
-        raise ValueError(
-            f"num_frequency must be a non-negative integer, got {num_frequency}"
-        )
-
-    a = (num_frequency + 0.5) / np.pi
-    b = 0.5 / np.pi
-
-    shifts_pos = qml.math.arange(1, num_frequency + 1) / a
-    shifts_neg = -shifts_pos[::-1]
-    shifts = qml.math.concatenate([shifts_neg, [0.0], shifts_pos])
-    shifts = anp.asarray(shifts, like=interface)
-    f0 = fun(0.0) if f0 is None else f0
-    evals = (
-        list(map(fun, shifts[:num_frequency]))
-        + [f0]
-        + list(map(fun, shifts[num_frequency + 1 :]))
-    )
-    evals = anp.asarray(evals, like=interface)
-
-    x0 = anp.asarray(np.float64(0.0), like=interface) if x0 is None else x0
-
-    def _reconstruction(x):
-        """Univariate reconstruction based on equidistant shifts and Dirichlet kernels.
-        The derivative at of ``sinc`` are not well-implemented in TensorFlow and Autograd,
-        use the Fourier transform reconstruction if this derivative is needed.
-        """
-        _x = x - x0 - shifts
-        return qml.math.tensordot(
-            qml.math.sinc(a * _x) / qml.math.sinc(b * _x),
-            evals,
-            axes=[[0], [0]],
-        )
-
-    return _reconstruction
+    pass
 
 
 _warn_text_f0_ignored = (
@@ -128,79 +94,7 @@ def _reconstruct_gen(fun, spectrum, shifts=None, x0=None, f0=None, interface=Non
         callable: Reconstructed Fourier series with :math:`R` frequencies in ``spectrum`` .
         This function is a purely classical function. Furthermore, it is fully differentiable.
     """
-    # pylint: disable=unused-argument, too-many-arguments
-
-    have_f0 = f0 is not None
-    have_shifts = shifts is not None
-
-    spectrum = anp.asarray(spectrum, like=interface)
-    spectrum = spectrum[spectrum > 0]
-    f_max = qml.math.max(spectrum)
-
-    # If no shifts are provided, choose equidistant ones
-    if not have_shifts:
-        R = qml.math.shape(spectrum)[0]
-        shifts = qml.math.arange(-R, R + 1) * 2 * np.pi / (f_max * (2 * R + 1)) * R
-        zero_idx = R
-        need_f0 = True
-    elif have_f0:
-        zero_idx = qml.math.where(
-            qml.math.isclose(shifts, qml.math.zeros_like(shifts[0]))
-        )
-        zero_idx = (
-            zero_idx[0][0] if (len(zero_idx) > 0 and len(zero_idx[0]) > 0) else None
-        )
-        need_f0 = zero_idx is not None
-
-    # Take care of shifts close to zero if f0 was provided
-    if have_f0 and need_f0:
-        # Only one shift may be zero at a time
-        shifts = qml.math.concatenate(
-            [shifts[zero_idx : zero_idx + 1], shifts[:zero_idx], shifts[zero_idx + 1 :]]
-        )
-        shifts = anp.asarray(shifts, like=interface)
-        evals = anp.asarray([f0] + list(map(fun, shifts[1:])), like=interface)
-    else:
-        shifts = anp.asarray(shifts, like=interface)
-        if have_f0 and not need_f0:
-            warnings.warn(_warn_text_f0_ignored)
-        evals = anp.asarray(list(map(fun, shifts)), like=interface)
-
-    L = len(shifts)
-    # Construct the coefficient matrix case by case
-    C1 = qml.math.ones((L, 1))
-    C2 = qml.math.cos(qml.math.tensordot(shifts, spectrum, axes=0))
-    C3 = qml.math.sin(qml.math.tensordot(shifts, spectrum, axes=0))
-    C = qml.math.hstack([C1, C2, C3])
-
-    # Solve the system of linear equations
-    cond = qml.math.linalg.cond(C)
-    if cond > 1e8:
-        warnings.warn(
-            f"The condition number of the Fourier transform matrix is very large: {cond}.",
-            UserWarning,
-        )
-    W = qml.math.linalg.solve(C, evals)
-
-    # Extract the Fourier coefficients
-    R = (L - 1) // 2
-    a0 = W[0]
-    a = anp.asarray(W[1 : R + 1], like=interface)
-    b = anp.asarray(W[R + 1 :], like=interface)
-
-    x0 = anp.asarray(np.float64(0.0), like=interface) if x0 is None else x0
-
-    # Construct the Fourier series
-    def _reconstruction(x):
-        """Univariate reconstruction based on arbitrary shifts."""
-        x = x - x0
-        return (
-            a0
-            + qml.math.tensordot(qml.math.cos(spectrum * x), a, axes=[[0], [0]])
-            + qml.math.tensordot(qml.math.sin(spectrum * x), b, axes=[[0], [0]])
-        )
-
-    return _reconstruction
+    pass
 
 
 def _parse_ids(ids, info_dict):
@@ -648,46 +542,6 @@ def reconstruct(qnode, ids=None, nums_frequency=None, spectra=None, shifts=None)
 
     @wraps(qnode)
     def wrapper(*args, f0=None, **kwargs):
-        if f0 is None and need_f0:
-            f0 = qnode(*args, **kwargs)
-
-        interface = qml.math.get_interface(args[0])
-
-        def constant_fn(x):
-            """Univariate reconstruction of a constant Fourier series."""
-            return f0
-
-        # Carry out the reconstruction jobs
-        reconstructions = {}
-        for arg_name, inner_dict in jobs.items():
-            _reconstructions = {}
-            arg_idx = arg_idx_from_names[arg_name]
-
-            for par_idx, job in inner_dict.items():
-                if job is None:
-                    _reconstructions[par_idx] = constant_fn
-                else:
-                    if len(qml.math.shape(args[arg_idx])) == 0:
-                        shift_vec = qml.math.ones_like(args[arg_idx])
-                        x0 = args[arg_idx]
-                    else:
-                        shift_vec = qml.math.zeros_like(args[arg_idx])
-                        shift_vec = qml.math.scatter_element_add(
-                            shift_vec, par_idx, 1.0
-                        )
-                        x0 = args[arg_idx][par_idx]
-
-                    def _univariate_fn(x):
-                        new_arg = args[arg_idx] + shift_vec * x
-                        new_args = args[:arg_idx] + (new_arg,) + args[arg_idx + 1 :]
-                        return qnode(*new_args, **kwargs)
-
-                    _reconstructions[par_idx] = recon_fn(
-                        _univariate_fn, **job, x0=x0, f0=f0, interface=interface
-                    )
-
-            reconstructions[arg_name] = _reconstructions
-
-        return reconstructions
+        pass
 
     return wrapper

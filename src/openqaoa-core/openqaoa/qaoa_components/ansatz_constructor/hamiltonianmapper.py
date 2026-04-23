@@ -25,12 +25,7 @@ class HamiltonianMapper(object):
         `list[GateMap]`
             List of RotationGateMap objects defining part of the circuit
         """
-        assert isinstance(
-            gatemap_type, GateMapType
-        ), f"gatemap_type must be of supported types: {GateMapType.supported_types}"
-        return RotationGateMapFactory.rotationgatemap_list_from_hamiltonian(
-            hamil_obj, gatemap_type
-        )
+        pass
 
     def repeat_gate_maps(
         gatemap_list: List[GateMap], n_layers: int
@@ -45,10 +40,4 @@ class HamiltonianMapper(object):
         n_layers: `int`
             The number of times the layer of gates have to be repeated.
         """
-        output_gate_list = []
-        for each_layer in range(n_layers):
-            output_gate_list.append(
-                RotationGateMapFactory.gatemaps_layer_relabel(gatemap_list, each_layer)
-            )
-
-        return output_gate_list
+        pass

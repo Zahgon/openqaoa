@@ -73,31 +73,7 @@ class AdamOptimizer(GradientDescentOptimizer):
         Returns:
             list: the new values :math:`x^{(t+1)}`
         """
-        args_new = list(args)
-
-        if self.accumulation is None:
-            self.accumulation = {"fm": [0] * len(args), "sm": [0] * len(args), "t": 0}
-
-        self.accumulation["t"] += 1
-
-        # Update step size (instead of correcting for bias)
-        new_stepsize = (
-            self.stepsize
-            * sqrt(1 - self.beta2 ** self.accumulation["t"])
-            / (1 - self.beta1 ** self.accumulation["t"])
-        )
-
-        trained_index = 0
-        for index, arg in enumerate(args):
-            if getattr(arg, "requires_grad", False):
-                self._update_accumulation(index, grad[trained_index])
-                args_new[index] = arg - new_stepsize * self.accumulation["fm"][
-                    index
-                ] / (sqrt(self.accumulation["sm"][index]) + self.eps)
-
-                trained_index += 1
-
-        return args_new
+        pass
 
     def _update_accumulation(self, index, grad):
         r"""Update the moments.
@@ -106,31 +82,23 @@ class AdamOptimizer(GradientDescentOptimizer):
             index (int): the index of the argument to update
             grad (ndarray): the gradient for that trainable param
         """
-        # update first moment
-        self.accumulation["fm"][index] = (
-            self.beta1 * self.accumulation["fm"][index] + (1 - self.beta1) * grad
-        )
-
-        # update second moment
-        self.accumulation["sm"][index] = (
-            self.beta2 * self.accumulation["sm"][index] + (1 - self.beta2) * grad**2
-        )
+        pass
 
     def reset(self):
         """Reset optimizer by erasing memory of past steps."""
-        self.accumulation = None
+        pass
 
     @property
     def fm(self):
         """Returns estimated first moments of gradient"""
-        return None if self.accumulation is None else self.accumulation["fm"]
+        pass
 
     @property
     def sm(self):
         """Returns estimated second moments of gradient"""
-        return None if self.accumulation is None else self.accumulation["sm"]
+        pass
 
     @property
     def t(self):
         """Returns accumulated timesteps"""
-        return None if self.accumulation is None else self.accumulation["t"]
+        pass

@@ -59,17 +59,7 @@ class GradientDescentOptimizer:
             function output prior to the step.
             If single arg is provided, list [array] is replaced by array.
         """
-
-        g, forward = self.compute_grad(objective_fn, args, kwargs, grad_fn=grad_fn)
-        new_args = self.apply_grad(g, args)
-
-        if forward is None:
-            forward = objective_fn(*args, **kwargs)
-
-        # unwrap from list if one argument, cleaner return
-        if len(new_args) == 1:
-            return new_args[0], forward
-        return new_args, forward
+        pass
 
     def step(self, objective_fn, *args, grad_fn=None, **kwargs):
         """Update trainable arguments with one step of the optimizer.
@@ -88,15 +78,7 @@ class GradientDescentOptimizer:
             list [array]: the new variable values :math:`x^{(t+1)}`.
             If single arg is provided, list [array] is replaced by array.
         """
-
-        g, _ = self.compute_grad(objective_fn, args, kwargs, grad_fn=grad_fn)
-        new_args = self.apply_grad(g, args)
-
-        # unwrap from list if one argument, cleaner return
-        if len(new_args) == 1:
-            return new_args[0]
-
-        return new_args
+        pass
 
     @staticmethod
     def compute_grad(objective_fn, args, kwargs, grad_fn=None):
@@ -117,14 +99,7 @@ class GradientDescentOptimizer:
             objective function output. If ``grad_fn`` is provided, the objective function
             will not be evaluted and instead ``None`` will be returned.
         """
-        g = get_gradient(objective_fn) if grad_fn is None else grad_fn
-        grad = g(*args, **kwargs)
-        forward = getattr(g, "forward", None)
-
-        num_trainable_args = sum(getattr(arg, "requires_grad", False) for arg in args)
-        grad = (grad,) if num_trainable_args == 1 else grad
-
-        return grad, forward
+        pass
 
     def apply_grad(self, grad, args):
         r"""Update the variables to take a single optimization step. Flattens and unflattens
@@ -138,13 +113,4 @@ class GradientDescentOptimizer:
         Returns:
             list [array]: the new values :math:`x^{(t+1)}`
         """
-        args_new = list(args)
-
-        trained_index = 0
-        for index, arg in enumerate(args):
-            if getattr(arg, "requires_grad", False):
-                args_new[index] = arg - self.stepsize * grad[trained_index]
-
-                trained_index += 1
-
-        return args_new
+        pass

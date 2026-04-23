@@ -23,26 +23,7 @@ def device_class_arg_mapper(
     resource_id: str = None,
     az_location: str = None,
 ) -> dict:
-    DEVICE_ARGS_MAPPER = dict()
-
-    local_vars = locals()
-
-    for each_plugin_entrypoint in PLUGIN_DICT.values():
-        if hasattr(each_plugin_entrypoint, "device_args"):
-            for each_key, each_value in each_plugin_entrypoint.device_args.items():
-                # Convert list of accepted parameters into a dictionary with
-                # the name of the variable as a key and the local value of the
-                # variable
-                var_values = [local_vars[each_name] for each_name in each_value]
-                input_dict = {each_key: dict(zip(each_value, var_values))}
-                DEVICE_ARGS_MAPPER.update(input_dict)
-
-    final_device_kwargs = {
-        key: value
-        for key, value in DEVICE_ARGS_MAPPER[device_class].items()
-        if value is not None
-    }
-    return final_device_kwargs
+    pass
 
 
 def create_device(location: str, name: str, **kwargs):

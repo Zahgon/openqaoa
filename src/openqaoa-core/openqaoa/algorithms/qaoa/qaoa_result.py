@@ -23,17 +23,7 @@ def most_probable_bitstring(cost_hamiltonian, measurement_outcomes):
     """
     Computing the most probable bitstring
     """
-    mea_out = list(measurement_outcomes.values())
-    index_likliest_states = np.argwhere(mea_out == np.max(mea_out))
-    # degeneracy = len(index_likliest_states)
-    solutions_bitstrings = [
-        list(measurement_outcomes.keys())[e[0]] for e in index_likliest_states
-    ]
-
-    return {
-        "solutions_bitstrings": solutions_bitstrings,
-        "bitstring_energy": bitstring_energy(cost_hamiltonian, solutions_bitstrings[0]),
-    }
+    pass
 
 
 class QAOAResult:
@@ -151,91 +141,7 @@ class QAOAResult:
         return_dict: `dict`
             A dictionary with the results of the optimization, where the dictionary is serializable.
         """
-
-        return_dict = {}
-        return_dict["method"] = self.method
-        if keep_cost_hamiltonian:
-            return_dict["cost_hamiltonian"] = convert2serialize(self.cost_hamiltonian)
-        return_dict["evals"] = self.evals
-        return_dict["most_probable_states"] = self.most_probable_states
-
-        complex_to_str = (
-            lambda x: str(x)
-            if isinstance(x, np.complex128) or isinstance(x, complex)
-            else x
-        )
-
-        # if the backend is a statevector backend, the measurement outcomes will be the statevector,
-        # meaning that it is a list of complex numbers, which is not serializable.
-        # If that is the case, and complex_to_string is true the complex numbers are converted to strings.
-        if complex_to_string:
-            return_dict["intermediate"] = {}
-            for key, value in self.intermediate.items():
-                # Measurements and Cost may require casting
-                if "measurement" in key:
-                    if len(value) > 0:
-                        if intermediate_measurements is False:
-                            # if intermediate_measurements is false, the intermediate measurements are not included
-                            return_dict["intermediate"][key] = []
-                        elif isinstance(
-                            value[0], np.ndarray
-                        ):  # Statevector -> convert complex to str
-                            return_dict["intermediate"][key] = [
-                                [complex_to_str(item) for item in list_]
-                                for list_ in value
-                                if (
-                                    isinstance(list_, list)
-                                    or isinstance(list_, np.ndarray)
-                                )
-                            ]
-                        else:  # All other case -> cast numpy into
-                            return_dict["intermediate"][key] = [
-                                {k_: int(v_) for k_, v_ in v.items()} for v in value
-                            ]
-                    else:
-                        pass
-                elif "cost" == key and (
-                    isinstance(value[0], np.float64) or isinstance(value[0], np.float32)
-                ):
-                    return_dict["intermediate"][key] = [float(item) for item in value]
-                else:
-                    return_dict["intermediate"][key] = value
-
-            return_dict["optimized"] = {}
-            for key, value in self.optimized.items():
-                # If wavefunction do complex to str
-                if "measurement" in key and (
-                    isinstance(value, list) or isinstance(value, np.ndarray)
-                ):
-                    return_dict["optimized"][key] = [
-                        complex_to_str(item) for item in value
-                    ]
-                # if dictionary, convert measurement values to integers
-                elif "measurement" in key and (isinstance(value, dict)):
-                    return_dict["optimized"][key] = {
-                        k: int(v) for k, v in value.items()
-                    }
-                else:
-                    return_dict["optimized"][key] = value
-
-                if "cost" in key and (
-                    isinstance(value, np.float64) or isinstance(value, np.float32)
-                ):
-                    return_dict["optimized"][key] = float(value)
-        else:
-            return_dict["intermediate"] = self.intermediate
-            return_dict["optimized"] = self.optimized
-
-        # if we are using a shot adaptive optimizer, we need to add the number of shots to the result,
-        # so if attribute n_shots is not empty, it is added to the dictionary
-        if getattr(self, "n_shots", None) is not None:
-            return_dict["n_shots"] = self.n_shots
-
-        return (
-            return_dict
-            if exclude_keys == []
-            else delete_keys_from_dict(return_dict, exclude_keys)
-        )
+        pass
 
     @classmethod
     def from_dict(
@@ -343,31 +249,7 @@ class QAOAResult:
         ax: 'matplotlib.axes._subplots.AxesSubplot'
             The axis object
         """
-        if ax is None:
-            fig, ax = plt.subplots(figsize=figsize)
-        else:
-            fig = ax.get_figure()
-
-        ax.plot(
-            range(
-                1,
-                self.evals["number_of_evals"]
-                - self.evals["jac_evals"]
-                - self.evals["qfim_evals"]
-                + 1,
-            ),
-            self.intermediate["cost"],
-            label=label,
-            linestyle=linestyle,
-            color=color,
-        )
-
-        ax.set_ylabel("Cost")
-        ax.set_xlabel("Number of function evaluations")
-        ax.legend()
-        ax.set_title("Cost history")
-
-        return fig, ax
+        pass
 
     def plot_probabilities(
         self,
@@ -403,77 +285,7 @@ class QAOAResult:
         ax: 'matplotlib.axes._subplots.AxesSubplot'
             The axis object
         """
-
-        outcome = self.optimized["measurement_outcomes"]
-
-        # converting to counts dictionary if outcome is statevector
-        if isinstance(outcome, type(np.array([]))):
-            outcome = self.get_counts(outcome)
-            # setting norm to 1 since it might differ slightly for statevectors due to numerical preicision
-            norm = np.float64(1)
-        else:
-            # needed to be able to divide the tuple by 'norm'
-            norm = np.float64(sum(outcome.values()))
-
-        # sorting dictionary. adding a callback function to sort by values instead of keys
-        # setting reverse = True to be able to obtain the states with highest counts
-        outcome_list = sorted(outcome.items(), key=lambda item: item[1], reverse=True)
-        states, counts = zip(*outcome_list)
-
-        # normalizing to obtain probabilities
-        probs = counts / norm
-
-        # total number of states / number of states with != 0 counts for shot simulators
-        total = len(states)
-
-        # number of states that fit without distortion in figure
-        upper_bound = 40
-        # default fontsize
-        font = "medium"
-
-        if n_states_to_keep:
-            if n_states_to_keep > total:
-                raise ValueError(
-                    "n_states_to_keep must be smaller or equal than the total number"
-                    f"of states in measurement outcome: {total}"
-                )
-            else:
-                if n_states_to_keep > upper_bound:
-                    print("number of states_to_keep exceeds the recommended value")
-                    font = "small"
-
-        # if states_to_keep is not given
-        else:
-            if total > upper_bound:
-                n_states_to_keep = upper_bound
-            else:
-                n_states_to_keep = total
-
-        # formatting labels
-        labels = [
-            r"$\left|{}\right>$".format(state) for state in states[:n_states_to_keep]
-        ]
-        labels.append("rest")
-
-        # represent the bar with the addition of all the remaining probabilities
-        rest = sum(probs[n_states_to_keep:])
-
-        if ax is None:
-            fig, ax = plt.subplots(figsize=figsize)
-        else:
-            fig = ax.get_figure()
-
-        colors = [color for _ in range(n_states_to_keep)] + ["xkcd:magenta"]
-
-        ax.bar(labels, np.append(probs[:n_states_to_keep], rest), color=colors)
-        ax.set_xlabel("Eigen-State")
-        ax.set_ylabel("Probability")
-        ax.set_title(label)
-        ax.tick_params(axis="x", labelrotation=75, labelsize=font)
-        ax.grid(True, axis="y", linestyle="--")
-
-        print("states kept:", n_states_to_keep)
-        return fig, ax
+        pass
 
     def plot_n_shots(
         self,
@@ -516,93 +328,7 @@ class QAOAResult:
             Axis on which to plot the graph. If none is given, a new figure will be created.
 
         """
-
-        if ax is None:
-            fig, ax = plt.subplots(figsize=figsize)
-        else:
-            fig = ax.get_figure()
-
-        # creating a list of parameters to plot
-        # if param_to_plot is not given, plot all the parameters
-        if param_to_plot is None:
-            param_to_plot = list(range(len(self.n_shots[0])))
-        # if param_to_plot is a single value, convert to list
-        elif type(param_to_plot) == int:
-            param_to_plot = [param_to_plot]
-        # if param_to_plot is not a list, raise error
-        if type(param_to_plot) != list:
-            raise ValueError(
-                "`param_to_plot` must be a list of integers or a single integer"
-            )
-        else:
-            for param in param_to_plot:
-                assert param < len(
-                    self.n_shots[0]
-                ), f"`param_to_plot` must be a list of integers between 0 and {len(self.n_shots[0]) - 1}"
-
-        # if label is not given, create a list of labels for each parameter (only if there is more than 1 parameter)
-        if len(self.n_shots[0]) > 1:
-            label = (
-                [f"Parameter {i}" for i in param_to_plot] if label is None else label
-            )
-        else:
-            label = ["n. shots per parameter"]
-
-        # if only one parameter is plotted, convert label and color to list if they are string
-        if len(param_to_plot) == 1:
-            if type(label) == str:
-                label = [label]
-            if type(color) == str:
-                color = [color]
-
-        # if param_top_plot is a list and label or color are not lists, raise error
-        if (type(label) != list) or (type(color) != list and color is not None):
-            raise TypeError("`label` and `color` must be list of str")
-        # if label is a list, check that all the elements are strings
-        for lab in label:
-            assert type(lab) == str, "`label` must be a list of strings"
-        # if color is a list, check that all the elements are strings
-        if color is not None:
-            for c in color:
-                assert type(c) == str, "`color` must be a list of strings"
-
-        # if label and color are lists, check if they have the same length as param_to_plot
-        if len(label) != len(param_to_plot) or (
-            color is not None and len(color) != len(param_to_plot)
-        ):
-            raise ValueError(
-                f"`param_to_plot`, `label` and `color` must have the same length, \
-                    `param_to_plot` is a list of {len(param_to_plot)} elements"
-            )
-
-        # linestyle must be a string or a list of strings, if it is a string, convert it to a list of strings
-        if type(linestyle) != str and type(linestyle) != list:
-            raise TypeError("`linestyle` must be str or list")
-        elif type(linestyle) == str:
-            linestyle = [linestyle for _ in range(len(param_to_plot))]
-        elif len(linestyle) != len(param_to_plot):
-            raise ValueError(
-                f"`linestyle` must have the same length as param_to_plot \
-                    (length of `param_to_plot` is {len(param_to_plot)}), or be a string"
-            )
-        else:
-            for ls in linestyle:
-                assert type(ls) == str, "`linestyle` must be a list of strings"
-
-        # plot the evolution of the number of shots for each parameter that is in param_to_plot
-        transposed_n_shots = np.array(self.n_shots).T
-        for i, values in enumerate([transposed_n_shots[j] for j in param_to_plot]):
-            if color is None:
-                ax.plot(values, label=label[i], linestyle=linestyle[i])
-            else:
-                ax.plot(values, label=label[i], linestyle=linestyle[i], color=color[i])
-
-        ax.set_ylabel(ylabel)
-        ax.set_xlabel(xlabel)
-        ax.legend()
-        ax.set_title(title)
-
-        return fig, ax
+        pass
 
     def lowest_cost_bitstrings(self, n_bitstrings: int = 1) -> dict:
         """
@@ -621,41 +347,7 @@ class QAOAResult:
             Returns a list of bitstring with the lowest values of the cost Hamiltonian.
 
         """
-
-        if isinstance(self.optimized["measurement_outcomes"], dict):
-            measurement_outcomes = self.optimized["measurement_outcomes"]
-            solution_bitstring = list(measurement_outcomes.keys())
-        elif isinstance(self.optimized["measurement_outcomes"], np.ndarray):
-            measurement_outcomes = self.get_counts(
-                self.optimized["measurement_outcomes"]
-            )
-            solution_bitstring = list(measurement_outcomes.keys())
-        else:
-            raise TypeError(
-                f"The measurement outcome {type(self.optimized['measurement_outcomes'])} is not valid."
-            )
-        energies = [
-            bitstring_energy(self.cost_hamiltonian, bitstring)
-            for bitstring in solution_bitstring
-        ]
-        args_sorted = np.argsort(energies)
-        if n_bitstrings > len(energies):
-            n_bitstrings = len(energies)
-
-        total_shots = sum(measurement_outcomes.values())
-        best_results = {
-            "solutions_bitstrings": [
-                solution_bitstring[args_sorted[ii]] for ii in range(n_bitstrings)
-            ],
-            "bitstrings_energies": [
-                energies[args_sorted[ii]] for ii in range(n_bitstrings)
-            ],
-            "probabilities": [
-                measurement_outcomes[solution_bitstring[args_sorted[ii]]] / total_shots
-                for ii in range(n_bitstrings)
-            ],
-        }
-        return best_results
+        pass
 
     def calculate_statistics(self, include_intermediate=False) -> dict:
         """
@@ -666,63 +358,4 @@ class QAOAResult:
         include_intermediate: `bool`
             Whether it is necessary to calculate statistics for intermediate results. Defaults to False.
         """
-        if (
-            len(self.intermediate["measurement_outcomes"]) == 0
-            and include_intermediate == True
-        ):
-            raise ValueError(
-                "The underlying QAOA object does not seem to have any intermediate measurement result. Please, consider saving "
-                "intermediate measurements during optimization by setting `optimization_progress=True` in your workflow."
-            )
-
-        if isinstance(self.optimized["measurement_outcomes"], dict):
-            optimized_measurement_outcomes = self.optimized["measurement_outcomes"]
-        elif isinstance(self.optimized["measurement_outcomes"], np.ndarray):
-            optimized_measurement_outcomes = self.get_counts(
-                self.optimized["measurement_outcomes"]
-            )
-        else:
-            raise TypeError(
-                f"The measurement outcome {type(self.optimized['measurement_outcomes'])} is not valid."
-            )
-
-        if isinstance(self.intermediate["measurement_outcomes"], list):
-            if len(self.intermediate["measurement_outcomes"]) > 0:
-                if isinstance(self.intermediate["measurement_outcomes"][0], dict):
-                    intermediate_measurement_outcomes = self.intermediate[
-                        "measurement_outcomes"
-                    ]
-                elif isinstance(
-                    self.intermediate["measurement_outcomes"][0], np.ndarray
-                ):
-                    intermediate_measurement_outcomes = [
-                        self.get_counts(i)
-                        for i in self.intermediate["measurement_outcomes"]
-                    ]
-                else:
-                    raise TypeError(
-                        f"The measurement outcome {type(self.intermediate['measurement_outcomes'][0])} is not valid."
-                    )
-        else:
-            raise TypeError(
-                f"The measurement outcome {type(self.intermediate['measurement_outcomes'])} is not valid."
-            )
-
-        def sorted_mean_std_deviation(counts: dict):
-            values = list(counts.values())
-            return {
-                "sorted": dict(
-                    sorted(counts.items(), key=lambda x: x[1], reverse=True)
-                ),
-                "mean": np.mean(values),
-                "std_deviation": np.std(values),
-            }
-
-        return {
-            "intermediate": [
-                sorted_mean_std_deviation(i) for i in intermediate_measurement_outcomes
-            ]
-            if include_intermediate
-            else [],
-            "optimized": sorted_mean_std_deviation(optimized_measurement_outcomes),
-        }
+        pass

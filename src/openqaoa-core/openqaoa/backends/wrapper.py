@@ -57,10 +57,10 @@ class BaseWrapper(VQABaseBackend):
         return self.backend.expectation(*args, **kwargs)
 
     def expectation_w_uncertainty(self, *args, **kwargs):
-        return self.backend.expectation_w_uncertainty(*args, **kwargs)
+        pass
 
     def exact_solution(self, *args, **kwargs):
-        return self.backend.exact_solution(*args, **kwargs)
+        pass
 
 
 #------------------------ZNE WRAPPER---------------------------------
@@ -176,14 +176,7 @@ class ZNEWrapper(BaseWrapper):
         # executor used by Mitiq
         def executor(qc: QuantumCircuit) -> float:                
                 # calculate the counts
-                counts = self.get_counts(qc,self.n_shots)
-                self.measurement_outcomes = counts
-
-                # calculate and return the cost
-                cost = cost_function(
-                    counts,
-                    self.backend.qaoa_descriptor.cost_hamiltonian)
-                return cost
+                pass
 
         qc = self.backend.qaoa_circuit(params)
         # for Mitiq integration, is necessary to transpile the circuit. Mitiq doesn't support the RZZ gate.

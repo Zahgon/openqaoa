@@ -65,8 +65,7 @@ class FromDocplex2IsingModel(object):
             A docplex model attribute.
 
         """
-        for x, weight in expr.get_linear_part().iter_terms():
-            self.qubo_dict[(self.idx_terms[x],)] += weight
+        pass
 
     def quadratic_expr(self, expr):
         """
@@ -77,16 +76,7 @@ class FromDocplex2IsingModel(object):
         expr : model.objective_expr
             A docplex model attribute.
         """
-
-        # save the terms and coeffs of the quadratic part,
-        # considering two index i and j
-        for x, y, weight in expr.iter_quad_triplets():
-            i = self.idx_terms[x]
-            j = self.idx_terms[y]
-            if i == j:  # if this is the term is  Z1**2 for example
-                self.qubo_dict[(i,)] += weight
-            else:
-                self.qubo_dict[(i, j)] += weight
+        pass
 
     @staticmethod
     def equality_to_penalty(expression, multiplier: Union[int, float]):
@@ -107,8 +97,7 @@ class FromDocplex2IsingModel(object):
             Penalty that will be added to the cost function.
 
         """
-        penalty = multiplier * (expression) ** 2
-        return penalty
+        pass
 
     @staticmethod
     def bounds(linear_expression):
@@ -127,15 +116,7 @@ class FromDocplex2IsingModel(object):
         u_bound : float
             Upper bound of the quadratic term
         """
-
-        l_bound = (
-            u_bound
-        ) = linear_expression.constant  # Lower and upper bound of the constraint
-        for term, coeff in linear_expression.iter_terms():
-            l_bound += min(0, coeff)
-            u_bound += max(0, coeff)
-
-        return l_bound, u_bound
+        pass
 
     @staticmethod
     def quadratic_bounds(iter_exp):
@@ -155,12 +136,7 @@ class FromDocplex2IsingModel(object):
             Upper bound of the quadratic term
 
         """
-        l_bound = 0
-        u_bound = 0
-        for z1, z2, coeff in iter_exp:
-            l_bound += min(0, coeff)
-            u_bound += max(0, coeff)
-        return l_bound, u_bound
+        pass
 
     def inequality_to_equality(self, constraint):
         """
@@ -178,40 +154,7 @@ class FromDocplex2IsingModel(object):
             The equality constraint representation of the inequality constraint.
 
         """
-
-        if constraint.sense_string == "LE":  # Less or equal inequality constraint
-            new_exp = constraint.get_right_expr() + -1 * constraint.get_left_expr()
-        elif constraint.sense_string == "GE":  # Great or equal inequality constriant
-            new_exp = constraint.get_left_expr() + -1 * constraint.get_right_expr()
-        else:
-            raise AttributeError(
-                f"It is not possible to implement constraint {constraint.sense_string}."
-            )
-
-        lower_bound, upper_bound = self.bounds(new_exp)
-        slack_lim = upper_bound  # Slack var limit
-
-        if slack_lim > 0:
-            sign = -1
-        else:
-            sign = 1
-        # Create the slack variables to represent valid terms in the inequality
-        n_slack = int(np.ceil(np.log2(abs(slack_lim + 1))))
-        if n_slack > 0:
-            slack_vars = self.model.binary_var_list(
-                n_slack, name=f"slack_{constraint.name}"
-            )
-            for x in slack_vars:
-                self.idx_terms[x] = x.index
-
-            for nn, var in enumerate(slack_vars[:-1]):
-                new_exp += sign * (2**nn) * var
-
-            new_exp += (
-                sign * (slack_lim - 2 ** (n_slack - 1) + 1) * slack_vars[-1]
-            )  # restrict the last term to fit the upper bound
-
-        return new_exp
+        pass
 
     def inequality_to_unbalanced_penalty(self, constraint):
         """
@@ -229,17 +172,7 @@ class FromDocplex2IsingModel(object):
             Quadratic programing penalization term.
 
         """
-        if constraint.sense_string == "LE":  # Less or equal inequality constraint
-            new_exp = constraint.get_right_expr() + -1 * constraint.get_left_expr()
-        elif constraint.sense_string == "GE":  # Great or equal inequality constriant
-            new_exp = constraint.get_left_expr() + -1 * constraint.get_right_expr()
-        else:
-            raise AttributeError(
-                f"It is not possible to implement constraint {constraint.sense_string}."
-            )
-        strength = self.strength_ineq
-        penalty = -strength[0] * new_exp + strength[1] * new_exp**2
-        return penalty
+        pass
 
     def multipliers_generators(self):
         """
@@ -253,12 +186,7 @@ class FromDocplex2IsingModel(object):
             the multiplier resized by the cost function limits.
 
         """
-        cost_func = self.model.objective_expr
-        l_bound_linear, u_bound_linear = self.bounds(cost_func.get_linear_part())
-        l_bound_quad, u_bound_quad = self.quadratic_bounds(
-            cost_func.iter_quad_triplets()
-        )
-        return 1.0 + (u_bound_linear - l_bound_linear) + (u_bound_quad - l_bound_quad)
+        pass
 
     def linear_constraints(self, multipliers=None) -> None:
         """
@@ -274,46 +202,7 @@ class FromDocplex2IsingModel(object):
         None.
 
         """
-
-        constraints_list = list(self.model.iter_linear_constraints())
-        n_constraints = len(constraints_list)
-
-        if (
-            multipliers is None
-        ):  # Default penalties are choosen from the bounds of the objective func.
-            multipliers = n_constraints * [self.multipliers_generators()]
-
-        elif np.isscalar(multipliers):
-            multipliers = n_constraints * [multipliers]
-
-        elif type(multipliers) not in [list, np.ndarray]:
-            raise TypeError(f"{type(multipliers)} is not a accepted format")
-
-        for cn, constraint in enumerate(constraints_list):
-            if (
-                constraint.sense_string == "EQ"
-            ):  # Equality constraint added as a penalty.
-                left_exp = constraint.get_left_expr()
-                right_exp = constraint.get_right_expr()
-                expression = left_exp + -1 * right_exp
-                penalty = self.equality_to_penalty(expression, multipliers[cn])
-            elif constraint.sense_string in [
-                "LE",
-                "GE",
-            ]:  # Inequality constraint added as a penalty with additional slack variables.
-                constraint.name = f"C{cn}"
-                if self.unbalanced:
-                    penalty = self.inequality_to_unbalanced_penalty(constraint)
-                else:
-                    ineq2eq = self.inequality_to_equality(constraint)
-                    penalty = self.equality_to_penalty(ineq2eq, multipliers[cn])
-            else:
-                raise TypeError("This is not a valid constraint.")
-
-            self.linear_expr(penalty)
-            self.quadratic_expr(penalty)
-            self.constant += penalty.constant
-            self.objective_qubo += penalty
+        pass
 
     @staticmethod
     def qubo_to_ising(n_variables, qubo_terms, qubo_weights):
@@ -336,40 +225,7 @@ class FromDocplex2IsingModel(object):
         Ising Model stored on QUBO class
 
         """
-        ising_terms, ising_weights = [], []
-        linear_terms = np.zeros(n_variables)
-
-        constant_term = 0
-        # Process the given terms and weights
-        for weight, term in zip(qubo_weights, qubo_terms):
-            if len(term) == 2:
-                u, v = term
-
-                if u != v:
-                    ising_terms.append([u, v])
-                    ising_weights.append(weight / 4)
-                else:
-                    constant_term += weight / 4
-
-                linear_terms[term[0]] -= weight / 4
-                linear_terms[term[1]] -= weight / 4
-                constant_term += weight / 4
-            elif len(term) == 1:
-                linear_terms[term[0]] -= weight / 2
-                constant_term += weight / 2
-            elif len(term) == 0:
-                constant_term += weight
-            else:
-                raise TypeError(f"Term {term} is not recognized!")
-
-        for variable, linear_term in enumerate(linear_terms):
-            ising_terms.append([variable])
-            ising_weights.append(linear_term)
-
-        ising_terms.append([])
-        ising_weights.append(constant_term)
-
-        return QUBO(n_variables, ising_terms, ising_weights)
+        pass
 
     def get_models(self, multipliers: Union[float, list] = None):
         """
@@ -388,45 +244,4 @@ class FromDocplex2IsingModel(object):
 
 
         """
-        # save a dictionary with the qubo information
-        self.qubo_dict = defaultdict(float)
-
-        # objective sense
-        if self.model.objective_sense.is_minimize():
-            # If it is minimized
-            self.objective_expr = self.model.objective_expr
-        else:
-            # If it is maximized, multiplied by -1 to minimize.
-            self.objective_expr = -1 * self.model.objective_expr
-
-        # Objective QUBO
-        self.objective_qubo = self.objective_expr
-        # Obtain the constant from the model
-        self.constant = self.objective_expr.constant
-
-        # Save the terms and coeffs from the linear part
-        self.linear_expr(self.objective_expr)
-
-        # Save the terms and coeffs from the quadratic part
-        self.quadratic_expr(self.objective_expr)
-
-        # Add the linear constraints into the qubo
-        self.linear_constraints(multipliers=multipliers)
-
-        terms = list(self.qubo_dict.keys()) + [
-            []
-        ]  # The right term is for adding the constant part of the QUBO
-
-        weights = list(self.qubo_dict.values()) + [self.constant]
-
-        n_variables = self.model.number_of_variables
-        # QUBO docplex
-        qubo_docplex = self.model.copy()
-        qubo_docplex.name = self.model_name
-        qubo_docplex.clear_constraints()
-        qubo_docplex.remove_objective()
-        qubo_docplex.minimize(self.objective_qubo)
-        # Ising Hamiltonian of the QUBO
-        ising_model = self.qubo_to_ising(n_variables, terms, weights)
-
-        return qubo_docplex, ising_model
+        pass

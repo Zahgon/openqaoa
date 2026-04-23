@@ -28,18 +28,11 @@ class MaximumCut(Problem):
 
     @property
     def G(self):
-        return self._G
+        pass
 
     @G.setter
     def G(self, input_networkx_graph):
-        if not isinstance(input_networkx_graph, nx.Graph):
-            raise TypeError("Input problem graph must be a networkx Graph.")
-
-        # Relabel nodes to integers starting from 0
-        mapping = dict(
-            zip(input_networkx_graph, range(input_networkx_graph.number_of_nodes()))
-        )
-        self._G = nx.relabel_nodes(input_networkx_graph, mapping)
+        pass
 
     @staticmethod
     def random_instance(**kwargs):
@@ -61,15 +54,7 @@ class MaximumCut(Problem):
         -------
             A random instance of the Maximum Cut problem.
         """
-        n_nodes, edge_probability = check_kwargs(
-            ["n_nodes", "edge_probability"], [None, None], **kwargs
-        )
-        seed = kwargs.get("seed", None)
-
-        G = nx.generators.random_graphs.fast_gnp_random_graph(
-            n=n_nodes, p=edge_probability, seed=seed
-        )
-        return MaximumCut(G)
+        pass
 
     @property
     def qubo(self):
@@ -80,17 +65,4 @@ class MaximumCut(Problem):
         -------
             The QUBO encoding of this problem.
         """
-        # Iterate over edges (with weight) and store accordingly
-        terms = []
-        weights = []
-
-        for u, v, edge_weight in self.G.edges(data="weight"):
-            terms.append([u, v])
-
-            # We expect the edge weight to be given in the attribute called
-            # "weight". If it is None, assume a weight of 1.0
-            weights.append(
-                edge_weight if edge_weight else MaximumCut.DEFAULT_EDGE_WEIGHT
-            )
-
-        return QUBO(self.G.number_of_nodes(), terms, weights, self.problem_instance)
+        pass

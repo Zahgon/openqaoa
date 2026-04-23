@@ -76,27 +76,27 @@ class QAOAVariationalFourierParams(QAOAVariationalBaseParams):
 
     @shapedArray
     def v(self):
-        return self.q
+        pass
 
     @shapedArray
     def u(self):
-        return self.q
+        pass
 
     @property
     def mixer_1q_angles(self):
-        return 2 * np.outer(self.betas, self.mixer_1q_coeffs)
+        pass
 
     @property
     def mixer_2q_angles(self):
-        return 2 * np.outer(self.betas, self.mixer_2q_coeffs)
+        pass
 
     @property
     def cost_1q_angles(self):
-        return 2 * np.outer(self.gammas, self.cost_1q_coeffs)
+        pass
 
     @property
     def cost_2q_angles(self):
-        return 2 * np.outer(self.gammas, self.cost_2q_coeffs)
+        pass
 
     def update_from_raw(self, new_values):
         # overwrite x_rotation_angles with new ones
@@ -117,8 +117,7 @@ class QAOAVariationalFourierParams(QAOAVariationalBaseParams):
         self.gammas = dst(self.u, n=self.p)
 
     def raw(self):
-        raw_data = np.concatenate((self.v, self.u))
-        return raw_data
+        pass
 
     @classmethod
     def linear_ramp_from_hamiltonian(
@@ -302,31 +301,31 @@ class QAOAVariationalFourierWithBiasParams(QAOAVariationalBaseParams):
 
     @shapedArray
     def v(self):
-        return self.q
+        pass
 
     @shapedArray
     def u_singles(self):
-        return self.q
+        pass
 
     @shapedArray
     def u_pairs(self):
-        return self.q
+        pass
 
     @property
     def mixer_1q_angles(self):
-        return 2 * np.outer(self.betas, self.mixer_1q_coeffs)
+        pass
 
     @property
     def mixer_2q_angles(self):
-        return 2 * np.outer(self.betas, self.mixer_2q_coeffs)
+        pass
 
     @property
     def cost_1q_angles(self):
-        return 2 * np.outer(self.gammas_singles, self.cost_1q_coeffs)
+        pass
 
     @property
     def cost_2q_angles(self):
-        return 2 * np.outer(self.gammas_pairs, self.cost_2q_coeffs)
+        pass
 
     def update_from_raw(self, new_values):
         # overwrite x_rotation_angles with new ones
@@ -352,8 +351,7 @@ class QAOAVariationalFourierWithBiasParams(QAOAVariationalBaseParams):
         self.gammas_pairs = dst(self.u_pairs, n=self.p)
 
     def raw(self):
-        raw_data = np.concatenate((self.v, self.u_singles, self.u_pairs))
-        return raw_data
+        pass
 
     @classmethod
     def linear_ramp_from_hamiltonian(
@@ -547,41 +545,35 @@ class QAOAVariationalFourierExtendedParams(QAOAVariationalBaseParams):
 
     @shapedArray
     def v_singles(self):
-        return (self.q, len(self.mixer_1q_coeffs))
+        pass
 
     @shapedArray
     def v_pairs(self):
-        return (self.q, len(self.mixer_2q_coeffs))
+        pass
 
     @shapedArray
     def u_singles(self):
-        return (self.q, len(self.cost_1q_coeffs))
+        pass
 
     @shapedArray
     def u_pairs(self):
-        return (self.q, len(self.cost_2q_coeffs))
+        pass
 
     @property
     def mixer_1q_angles(self):
-        return 2 * (self.mixer_1q_coeffs * self.betas_singles)
+        pass
 
     @property
     def mixer_2q_angles(self):
-        return 2 * (self.mixer_2q_coeffs * self.betas_pairs)
+        pass
 
     @property
     def cost_1q_angles(self):
-        if self.u_singles.size > 0:
-            return 2 * (self.cost_1q_coeffs * self.gammas_singles)
-        else:
-            return 2 * (self.cost_1q_coeffs * np.empty(shape=(self.p, 0)))
+        pass
 
     @property
     def cost_2q_angles(self):
-        if self.u_pairs.size > 0:
-            return 2 * (self.cost_2q_coeffs * self.gammas_pairs)
-        else:
-            return 2 * (self.cost_2q_coeffs * np.empty(shape=(self.p, 0)))
+        pass
 
     def update_from_raw(self, new_values):
         self.v_singles = np.array(new_values[: len(self.mixer_1q_coeffs) * self.q])
@@ -614,15 +606,7 @@ class QAOAVariationalFourierExtendedParams(QAOAVariationalBaseParams):
         self.gammas_pairs = dst(self.u_pairs, n=self.p, axis=0)
 
     def raw(self):
-        raw_data = np.concatenate(
-            (
-                self.v_singles.flatten(),
-                self.v_pairs.flatten(),
-                self.u_singles.flatten(),
-                self.u_pairs.flatten(),
-            )
-        )
-        return raw_data
+        pass
 
     @classmethod
     def linear_ramp_from_hamiltonian(

@@ -65,22 +65,7 @@ class AdagradOptimizer(GradientDescentOptimizer):
         Returns:
             list: the new values :math:`x^{(t+1)}`
         """
-        args_new = list(args)
-
-        if self.accumulation is None:
-            self.accumulation = [0.0] * len(args)
-
-        trained_index = 0
-        for index, arg in enumerate(args):
-            if getattr(arg, "requires_grad", False):
-                self._update_accumulation(index, grad[trained_index])
-
-                coeff = self.stepsize / sqrt(self.accumulation[index] + self.eps)
-                args_new[index] = arg - coeff * grad[trained_index]
-
-                trained_index += 1
-
-        return args_new
+        pass
 
     def _update_accumulation(self, index, grad):
         r"""Update the accumulation at index with gradient.
@@ -89,8 +74,8 @@ class AdagradOptimizer(GradientDescentOptimizer):
             index (int): index of parameter to update.
             grad_flat (ndarray): gradient at index
         """
-        self.accumulation[index] = self.accumulation[index] + grad**2
+        pass
 
     def reset(self):
         """Reset optimizer by erasing memory of past steps."""
-        self.accumulation = None
+        pass

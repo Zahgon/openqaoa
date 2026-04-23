@@ -234,10 +234,7 @@ class QAOADescriptor(AnsatzDescriptor):
 
     @property
     def n_qubits(self) -> int:
-        if self.routed == True:
-            return len(self.final_mapping)
-        else:
-            return self.cost_hamiltonian.n_qubits
+        pass
 
     def __repr__(self):
         """Return an overview over the parameters and hyperparameters
@@ -283,26 +280,7 @@ class QAOADescriptor(AnsatzDescriptor):
         """
         Splits the coefficients and gatemaps into qubit singles and qubit pairs.
         """
-
-        single_qubit_coeffs = []
-        pair_qubit_coeffs = []
-        qubit_singles = []
-        qubit_pairs = []
-
-        if len(input_block) != len(input_coeffs):
-            raise ValueError(
-                "The number of terms/gatemaps must match the number of coefficients provided."
-            )
-        for each_gatemap, each_coeff in zip(input_block, input_coeffs):
-            if each_gatemap.gate_label.n_qubits == 1:
-                single_qubit_coeffs.append(each_coeff)
-                # Giving a string name to each gatemap (?)
-                qubit_singles.append(type(each_gatemap).__name__)
-            elif each_gatemap.gate_label.n_qubits == 2:
-                pair_qubit_coeffs.append(each_coeff)
-                qubit_pairs.append(type(each_gatemap).__name__)
-
-        return (single_qubit_coeffs, pair_qubit_coeffs, qubit_singles, qubit_pairs)
+        pass
 
     @staticmethod
     def block_setter(
@@ -330,25 +308,7 @@ class QAOADescriptor(AnsatzDescriptor):
         -------
         `List[RotationGateMap]`
         """
-
-        if isinstance(input_object, Hamiltonian):
-            block = HamiltonianMapper.generate_gate_maps(input_object, block_type)
-        elif isinstance(input_object, list):
-            input_object = QAOADescriptor.set_block_sequence(input_object)
-            for each_gate in input_object:
-                if isinstance(each_gate, RotationGateMap):
-                    each_gate.gate_label.update_gatelabel(new_gatemap_type=block_type)
-                else:
-                    raise TypeError(
-                        f"Input gate is of unsupported type {type(each_gate)}."
-                        "Only RotationGateMaps are supported"
-                    )
-            block = input_object
-        else:
-            raise ValueError(
-                "The input object defining mixer should be a List of RotationGateMaps or type Hamiltonian"
-            )
-        return block
+        pass
 
     @staticmethod
     def set_block_sequence(
@@ -367,43 +327,13 @@ class QAOADescriptor(AnsatzDescriptor):
         -------
         `List[RotationGateMap]`
         """
-
-        one_qubit_count = 0
-        two_qubit_count = 0
-
-        for each_gate in input_gatemap_list:
-            if isinstance(each_gate, RotationGateMap):
-                if each_gate.gate_label.n_qubits == 1:
-                    each_gate.gate_label.update_gatelabel(
-                        new_application_sequence=one_qubit_count,
-                    )
-                    one_qubit_count += 1
-                elif each_gate.gate_label.n_qubits == 2:
-                    each_gate.gate_label.update_gatelabel(
-                        new_application_sequence=two_qubit_count,
-                    )
-                    two_qubit_count += 1
-            else:
-                raise TypeError(
-                    f"Input gate is of unsupported type {type(each_gate)}."
-                    "Only RotationGateMaps are supported"
-                )
-        return input_gatemap_list
+        pass
 
     def reorder_gates_block(self, gates_block, layer_number):
         """Update the qubits that the gates are acting on after application
         of SWAPs in the cost layer
         """
-        for gate in gates_block:
-            if layer_number % 2 == 0:
-                mapping = self.final_mapping
-                gate.qubit_1 = mapping[gate.qubit_1]
-                if gate.gate_label.n_qubits == 2:
-                    gate.qubit_2 = mapping[gate.qubit_2]
-            else:
-                pass
-
-        return gates_block
+        pass
 
     @staticmethod
     def route_gates_list(
@@ -425,76 +355,9 @@ class QAOADescriptor(AnsatzDescriptor):
             The function that accepts as input the device, problem, initial_mapping and
             outputs the list of gates with swaps
         """
-        original_qubits_to_gate_mapping = {
-            (gate.qubit_1, gate.qubit_2): gate
-            for gate in gates_to_route
-            if gate.gate_label.n_qubits == 2
-        }
-        problem_to_solve = list(original_qubits_to_gate_mapping.keys())
-        (
-            gate_list_indices,
-            swap_mask,
-            initial_physical_to_logical_mapping,
-            final_mapping,
-        ) = routing_function(device, problem_to_solve)
-
-        gates_list = [gate for gate in gates_to_route if gate.gate_label.n_qubits == 1]
-        swapped_history = []
-        for idx, pair_ij in enumerate(gate_list_indices):
-            mask = swap_mask[idx]
-            qi, qj = pair_ij
-            if mask == True:
-                swapped_history.append(pair_ij)
-                gates_list.append(SWAPGateMap(qi, qj))
-            elif mask == False:
-                old_qi, old_qj = qi, qj
-                # traverse each SWAP application in reverse order to obtain
-                # the original location of the current qubit
-                for swap_pair in swapped_history[::-1]:
-                    if old_qi in swap_pair:
-                        old_qi = (
-                            swap_pair[0] if swap_pair[1] == old_qi else swap_pair[1]
-                        )
-                    if old_qj in swap_pair:
-                        old_qj = (
-                            swap_pair[0] if swap_pair[1] == old_qj else swap_pair[1]
-                        )
-                try:
-                    ising_gate = original_qubits_to_gate_mapping[
-                        tuple([old_qi, old_qj])
-                    ]
-                except KeyError:
-                    ising_gate = original_qubits_to_gate_mapping[
-                        tuple([old_qj, old_qi])
-                    ]
-                except Exception as e:
-                    raise e
-                ising_gate.qubit_1, ising_gate.qubit_2 = qi, qj
-                gates_list.append(ising_gate)
-
-        return (
-            gates_list,
-            list(initial_physical_to_logical_mapping.keys()),
-            final_mapping,
-        )
+        pass
 
     @property
     def abstract_circuit(self):
         # even layer inversion if the circuit contains SWAP gates
-        even_layer_inversion = -1 if self.routed == True else 1
-        _abstract_circuit = []
-        for each_p in range(self.p):
-            # apply each cost_block with reversed order to maintain the SWAP sequence
-            _abstract_circuit.extend(
-                self.cost_blocks[each_p][:: (even_layer_inversion) ** each_p]
-            )
-            # apply the mixer block
-            if self.routed == True:
-                mixer_block = self.reorder_gates_block(
-                    self.mixer_blocks[each_p], each_p
-                )
-            else:
-                mixer_block = self.mixer_blocks[each_p]
-            _abstract_circuit.extend(mixer_block)
-
-        return _abstract_circuit
+        pass

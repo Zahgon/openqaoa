@@ -62,38 +62,6 @@ def qfim(
     copied_params = deepcopy(params)
 
     def qfim_fun(args):
-        for i in range(len(args)):
-            for j in range(i + 1):
-                vi, vj = np.zeros(len(args)), np.zeros(len(args))
-                vi[i] = eta
-                vj[j] = eta
-
-                copied_params.update_from_raw(args + vi)
-                wavefunction_plus_i = np.array(backend_obj.wavefunction(copied_params))
-                log_qfim_evals(logger)
-
-                copied_params.update_from_raw(args - vi)
-                wavefunction_minus_i = np.array(backend_obj.wavefunction(copied_params))
-                log_qfim_evals(logger)
-
-                copied_params.update_from_raw(args + vj)
-                wavefunction_plus_j = np.array(backend_obj.wavefunction(copied_params))
-                log_qfim_evals(logger)
-
-                copied_params.update_from_raw(args - vj)
-                wavefunction_minus_j = np.array(backend_obj.wavefunction(copied_params))
-                log_qfim_evals(logger)
-
-                di_psi = (wavefunction_plus_i - wavefunction_minus_i) / eta
-                dj_psi = (wavefunction_plus_j - wavefunction_minus_j) / eta
-
-                qfim_array[i][j] = np.real(np.vdot(di_psi, dj_psi)) - np.real(np.vdot(
-                    di_psi, psi
-                ) * np.vdot(psi, dj_psi))
-
-                if i != j:
-                    qfim_array[j][i] = qfim_array[i][j]
-
-        return qfim_array
+        pass
 
     return qfim_fun

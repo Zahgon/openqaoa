@@ -81,35 +81,35 @@ class QAOAVariationalExtendedParams(QAOAVariationalBaseParams):
 
     @shapedArray
     def betas_singles(self):
-        return (self.p, len(self.mixer_1q_coeffs))
+        pass
 
     @shapedArray
     def betas_pairs(self):
-        return (self.p, len(self.mixer_2q_coeffs))
+        pass
 
     @shapedArray
     def gammas_singles(self):
-        return (self.p, len(self.cost_1q_coeffs))
+        pass
 
     @shapedArray
     def gammas_pairs(self):
-        return (self.p, len(self.cost_2q_coeffs))
+        pass
 
     @property
     def mixer_1q_angles(self):
-        return 2 * (self.mixer_1q_coeffs * self.betas_singles)
+        pass
 
     @property
     def mixer_2q_angles(self):
-        return 2 * (self.mixer_2q_coeffs * self.betas_pairs)
+        pass
 
     @property
     def cost_1q_angles(self):
-        return 2 * (self.cost_1q_coeffs * self.gammas_singles)
+        pass
 
     @property
     def cost_2q_angles(self):
-        return 2 * (self.cost_2q_coeffs * self.gammas_pairs)
+        pass
 
     def update_from_raw(self, new_values):
         self.betas_singles = np.array(new_values[: len(self.mixer_1q_coeffs) * self.p])
@@ -145,15 +145,7 @@ class QAOAVariationalExtendedParams(QAOAVariationalBaseParams):
             )
 
     def raw(self):
-        raw_data = np.concatenate(
-            (
-                self.betas_singles.flatten(),
-                self.betas_pairs.flatten(),
-                self.gammas_singles.flatten(),
-                self.gammas_pairs.flatten(),
-            )
-        )
-        return raw_data
+        pass
 
     @classmethod
     def linear_ramp_from_hamiltonian(
@@ -258,30 +250,7 @@ class QAOAVariationalExtendedParams(QAOAVariationalBaseParams):
             function. Useful for constrained optimizers.
 
         """
-        beta_constraints = [(0, math.pi)] * (
-            len(self.betas_singles.flatten() + len(self.betas_pairs.flatten()))
-        )
-
-        beta_pair_constraints = [(0, math.pi / w) for w in self.mixer_2q_coeffs]
-        beta_pair_constraints *= self.p
-
-        beta_single_constraints = [(0, math.pi / w) for w in self.mixer_1q_coeffs]
-        beta_single_constraints *= self.p
-
-        gamma_pair_constraints = [(0, 2 * math.pi / w) for w in self.cost_2q_coeffs]
-        gamma_pair_constraints *= self.p
-
-        gamma_single_constraints = [(0, 2 * math.pi / w) for w in self.cost_1q_coeffs]
-        gamma_single_constraints *= self.p
-
-        all_constraints = (
-            beta_single_constraints
-            + beta_pair_constraints
-            + gamma_single_constraints
-            + gamma_pair_constraints
-        )
-
-        return all_constraints
+        pass
 
     def plot(self, ax=None, **kwargs):
         list_names_ = ["betas singles", "betas pairs", "gammas singles", "gammas pairs"]

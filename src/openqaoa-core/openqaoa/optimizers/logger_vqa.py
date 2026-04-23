@@ -117,10 +117,7 @@ class LoggerVariableFactory(object):
     def create_logger_variable(
         self, attribute_name: str, history_update_bool: bool, best_update_string: str
     ) -> LoggerVariable:
-        history_update_method = self.history_bool_mapping[str(history_update_bool)]
-        best_update_method = self.best_string_mapping[best_update_string]
-
-        return LoggerVariable(attribute_name, history_update_method, best_update_method)
+        pass
 
 
 class Logger(object):
@@ -144,14 +141,7 @@ class Logger(object):
         strucuture is updated to include the new variable. Else the best value
         of the new variable will not be updated.
         """
-
-        setattr(
-            self,
-            attribute_name,
-            LoggerVariableFactory.create_logger_variable(
-                attribute_name, history_update_bool, best_update_string
-            ),
-        )
+        pass
 
     def _create_logger_update_structure(
         self, root_nodes: List[str], best_update_relations: Tuple[List[str]]
@@ -170,33 +160,23 @@ class Logger(object):
             relationship should be encapsuled/represented with the following
             list: ['A', 'B'].
         """
-
-        self.best_update_structure = nx.DiGraph()
-
-        self.root_nodes = root_nodes
-        self.update_edges = best_update_relations
+        pass
 
     @property
     def update_edges(self):
-        return self._update_edges
+        pass
 
     @update_edges.setter
     def update_edges(self, update_edges: Tuple[List[str]]):
-        self.best_update_structure.add_edges_from(update_edges)
-        self._update_edges = update_edges
-
-        return self._update_edges
+        pass
 
     @property
     def root_nodes(self):
-        return self._root_nodes
+        pass
 
     @root_nodes.setter
     def root_nodes(self, root_nodes: List[str]):
-        self.best_update_structure.add_nodes_from(root_nodes)
-        self._root_nodes = root_nodes
-
-        return self._root_nodes
+        pass
 
     def log_variables(self, input_dict: dict):
         """

@@ -36,18 +36,11 @@ class MIS(Problem):
 
     @property
     def G(self):
-        return self._G
+        pass
 
     @G.setter
     def G(self, input_networkx_graph):
-        if not isinstance(input_networkx_graph, nx.Graph):
-            raise TypeError("Input problem graph must be a networkx Graph.")
-
-        # Relabel nodes to integers starting from 0
-        mapping = dict(
-            zip(input_networkx_graph, range(input_networkx_graph.number_of_nodes()))
-        )
-        self._G = nx.relabel_nodes(input_networkx_graph, mapping)
+        pass
 
     @staticmethod
     def random_instance(**kwargs):
@@ -69,27 +62,11 @@ class MIS(Problem):
         -------
             A random instance of the maximal independent set problem.
         """
-        n_nodes, edge_probability = check_kwargs(
-            ["n_nodes", "edge_probability"], [None, None], **kwargs
-        )
-        seed = kwargs.get("seed", None)
-
-        G = nx.generators.random_graphs.fast_gnp_random_graph(
-            n=n_nodes, p=edge_probability, seed=seed
-        )
-        return MIS(G)
+        pass
 
     @property
     def docplex_model(self):
-        mdl = Model("MIS")
-        num_vertices = self.G.number_of_nodes()
-
-        x = {i: mdl.binary_var(name=f"x_{i}") for i in range(num_vertices)}
-
-        mdl.minimize(
-            -mdl.sum(x) + self.penalty * mdl.sum(x[i] * x[j] for (i, j) in self.G.edges)
-        )
-        return mdl
+        pass
 
     @property
     def qubo(self):
@@ -100,15 +77,7 @@ class MIS(Problem):
         -------
             The QUBO encoding of this problem.
         """
-        cplex_model = self.docplex_model
-        qubo_docplex = FromDocplex2IsingModel(cplex_model).ising_model
-
-        return QUBO(
-            self.G.number_of_nodes(),
-            qubo_docplex.terms + [[]],
-            qubo_docplex.weights + [qubo_docplex.constant],
-            self.problem_instance,
-        )
+        pass
 
     def classical_solution(self, string: bool = False):
         """
@@ -126,24 +95,7 @@ class MIS(Problem):
         solution : Union[str, dict]
             The classical solution of the specific problem as a string or a dict.
         """
-        cplex_model = self.docplex_model
-        docplex_sol = cplex_model.solve()
-
-        if docplex_sol is None:
-            raise ValueError(
-                f"solution not found: {self.cplex_model.solve_details.status}"
-            )
-
-        if string:
-            solution = ""
-        else:
-            solution = {}
-        for var in cplex_model.iter_binary_vars():
-            if string:
-                solution += str(int(round(docplex_sol.get_value(var), 1)))
-            else:
-                solution[var.name] = int(round(docplex_sol.get_value(var), 1))
-        return solution
+        pass
 
     def plot_solution(self, solution: Union[dict, str], ax=None):
         """
@@ -161,36 +113,4 @@ class MIS(Problem):
         ax : matplotlib.pyplot.Axes()
             The graph visualization of the solution.
         """
-        if isinstance(solution, str):
-            sol = self.solution.copy()
-            for n, var in enumerate(self.docplex_model().iter_binary_vars()):
-                sol[var.name] = int(solution[n])
-            solution = sol
-        colors = ["#5EB1EB", "#F29D55"]
-        if ax is None:
-            fig, ax = plt.subplots()
-        else:
-            fig = ax.get_figure()
-        pos = nx.circular_layout(self.G)
-        num_vertices = self.G.number_of_nodes()
-        nx.draw(
-            self.G,
-            pos=pos,
-            edgecolors="black",
-            labels={i: str(i) for i in range(num_vertices)},
-            node_color=[colors[solution[f"x_{i}"]] for i in range(num_vertices)],
-            ax=ax,
-            edge_color="#0B2340",
-        )
-        ax.plot(
-            [],
-            [],
-            marker="o",
-            markersize=10,
-            label="MIS",
-            linewidth=0,
-            color=colors[1],
-            markeredgecolor="black",
-        )
-        ax.legend(loc="upper center", bbox_to_anchor=[0.5, 1.1])
-        return fig, ax
+        pass

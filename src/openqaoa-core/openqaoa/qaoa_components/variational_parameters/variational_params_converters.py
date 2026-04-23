@@ -38,130 +38,49 @@ QAOAVariationalFourierExtendedParams = (
 def annealing_to_standard(
     params: QAOAVariationalAnnealingParams,
 ) -> QAOAVariationalStandardParams:
-    out = deepcopy(params)
-    out.__class__ = QAOAVariationalStandardParams
-    out.betas = params._annealing_time * (1 - params.schedule) / params.p
-    out.gammas = params._annealing_time * params.schedule / params.p
-
-    # and clean up after us
-    del out.__schedule
-    del out._annealing_time
-
-    return out
+    pass
 
 
 def standard_to_standard_w_bias(
     params: QAOAVariationalStandardParams,
 ) -> QAOAVariationalStandardWithBiasParams:
-    out = deepcopy(params)
-    out.__class__ = QAOAVariationalStandardWithBiasParams
-    out.gammas_singles = params.gammas
-    out.gammas_pairs = params.gammas
-
-    # and clean up after us
-    del out.__gammas
-
-    return out
+    pass
 
 
 def standard_w_bias_to_extended(
     params: QAOAVariationalStandardWithBiasParams,
 ) -> QAOAVariationalExtendedParams:
-    out = deepcopy(params)
-    out.__class__ = QAOAVariationalExtendedParams
-    out.betas_singles = np.outer(params.betas, np.ones(len(params.mixer_1q_coeffs)))
-    out.betas_pairs = np.outer(params.betas, np.ones(len(params.mixer_2q_coeffs)))
-
-    out.gammas_singles = np.outer(
-        params.gammas_singles, np.ones(len(params.cost_1q_coeffs))
-    )
-    out.gammas_pairs = np.outer(
-        params.gammas_pairs, np.ones(len(params.cost_2q_coeffs))
-    )
-    return out
+    pass
 
 
 def fourier_to_standard(
     params: QAOAVariationalFourierParams,
 ) -> QAOAVariationalStandardParams:
-    out = deepcopy(params)
-    out.__class__ = QAOAVariationalStandardParams
-    out.betas = dct(params.v, n=out.p)
-    out.gammas = dst(params.u, n=out.p)
-
-    # and clean up
-    del out.__u
-    del out.__v
-    del out.q
-
-    return out
+    pass
 
 
 def fourier_w_bias_to_standard_w_bias(
     params: QAOAVariationalFourierWithBiasParams,
 ) -> QAOAVariationalStandardWithBiasParams:
-    out = deepcopy(params)
-    out.__class__ = QAOAVariationalStandardWithBiasParams
-    out.betas = dct(params.v, n=out.p)
-    out.gammas_singles = dst(params.u_singles, n=out.p)
-    out.gammas_pairs = dst(params.u_pairs, n=out.p)
-
-    # and clean up
-    del out.__u_singles
-    del out.__u_pairs
-    del out.__v
-    del out.q
-
-    return out
+    pass
 
 
 def fourier_to_fourier_w_bias(
     params: QAOAVariationalFourierParams,
 ) -> QAOAVariationalFourierWithBiasParams:
-    out = deepcopy(params)
-    out.__class__ = QAOAVariationalFourierWithBiasParams
-    out.u_singles = params.u
-    out.u_pairs = params.u
-
-    # and clean up
-    del out.__u
-
-    return out
+    pass
 
 
 def fourier_w_bias_to_fourier_extended(
     params: QAOAVariationalFourierWithBiasParams,
 ) -> QAOAVariationalFourierExtendedParams:
-    out = deepcopy(params)
-    out.__class__ = QAOAVariationalFourierExtendedParams
-    out.v_singles = np.outer(params.v, np.ones(len(params.mixer_1q_coeffs)))
-    out.v_pairs = np.outer(params.v, np.ones(len(params.mixer_2q_coeffs)))
-    out.u_singles = np.outer(params.u_singles, np.ones(len(params.cost_1q_coeffs)))
-    out.u_pairs = np.outer(params.u_pairs, np.ones(len(params.cost_2q_coeffs)))
-
-    del out.__v
-
-    return out
+    pass
 
 
 def fourier_extended_to_extended(
     params: QAOAVariationalFourierExtendedParams,
 ) -> QAOAVariationalExtendedParams:
-    out = deepcopy(params)
-    out.__class__ = QAOAVariationalExtendedParams
-    out.betas_singles = dct(params.v_singles, n=out.p, axis=0)
-    out.betas_pairs = dct(params.v_pairs, n=out.p, axis=0)
-    out.gammas_singles = dst(params.u_singles, n=out.p, axis=0)
-    out.gammas_pairs = dst(params.u_pairs, n=out.p, axis=0)
-
-    # and clean up
-    del out.__u_singles
-    del out.__u_pairs
-    del out.__v_singles
-    del out.__v_pairs
-    del out.q
-
-    return out
+    pass
 
 
 # #############################################################################
@@ -173,43 +92,43 @@ def fourier_extended_to_extended(
 def annealing_to_standard_w_bias(
     params: QAOAVariationalAnnealingParams,
 ) -> QAOAVariationalStandardWithBiasParams:
-    return standard_to_standard_w_bias(annealing_to_standard(params))
+    pass
 
 
 def annealing_to_extended(
     params: QAOAVariationalAnnealingParams,
 ) -> QAOAVariationalExtendedParams:
-    return standard_w_bias_to_extended(annealing_to_standard_w_bias(params))
+    pass
 
 
 def standard_to_extended(
     params: QAOAVariationalStandardParams,
 ) -> QAOAVariationalExtendedParams:
-    return standard_w_bias_to_extended(standard_to_standard_w_bias(params))
+    pass
 
 
 def fourier_to_fourier_extended(
     params: QAOAVariationalFourierParams,
 ) -> QAOAVariationalFourierExtendedParams:
-    return fourier_w_bias_to_fourier_extended(fourier_to_fourier_w_bias(params))
+    pass
 
 
 def fourier_to_standard_w_bias(
     params: QAOAVariationalFourierParams,
 ) -> QAOAVariationalStandardWithBiasParams:
-    return standard_to_standard_w_bias(fourier_to_standard(params))
+    pass
 
 
 def fourier_to_extended(
     params: QAOAVariationalFourierParams,
 ) -> QAOAVariationalExtendedParams:
-    return standard_w_bias_to_extended(fourier_to_standard_w_bias(params))
+    pass
 
 
 def fourier_w_bias_to_extended(
     params: QAOAVariationalFourierWithBiasParams,
 ) -> QAOAVariationalExtendedParams:
-    return standard_w_bias_to_extended(fourier_w_bias_to_standard_w_bias(params))
+    pass
 
 
 # A dict with all the conversion functions accessible by

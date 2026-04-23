@@ -71,9 +71,7 @@ class TwoQubitRotationGate(TwoQubitGate):
         )
 
     def apply_vector_gate(self, input_obj):
-        input_obj.apply_rzz(
-            self.qubit_1, self.qubit_2, self.rotation_object.rotation_angle
-        )
+        pass
 
 
 class X(OneQubitGate):

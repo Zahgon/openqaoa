@@ -9,7 +9,7 @@ class GateMapType(Enum):
 
     @classmethod
     def supported_types(cls):
-        return list(map(lambda c: c.name, cls))
+        pass
 
 
 class GateMapLabel:
@@ -73,18 +73,4 @@ class GateMapLabel:
         Change the properties of the gatemap label to update
         the gate identity
         """
-        if (
-            new_layer_number is None
-            and new_gatemap_type is None
-            and new_application_sequence is None
-        ):
-            raise ValueError(
-                "Pass atleast one updated attribute to update the gatemap label"
-            )
-        else:
-            if isinstance(new_layer_number, int):
-                self.layer = new_layer_number
-            if isinstance(new_application_sequence, int):
-                self.sequence = new_application_sequence
-            if isinstance(new_gatemap_type, GateMapType):
-                self.type = new_gatemap_type
+        pass

@@ -61,21 +61,4 @@ class NesterovMomentumOptimizer(MomentumOptimizer):
             objective function output. If ``grad_fn`` is provided, the objective function
             will not be evaluted and instead ``None`` will be returned.
         """
-        shifted_args = list(args)
-
-        trainable_indices = [
-            i for i, arg in enumerate(args) if getattr(arg, "requires_grad", False)
-        ]
-
-        if self.accumulation:
-            for index in trainable_indices:
-                shifted_args[index] = (
-                    args[index] - self.momentum * self.accumulation[index]
-                )
-
-        g = get_gradient(objective_fn) if grad_fn is None else grad_fn
-        grad = g(*shifted_args, **kwargs)
-        forward = getattr(g, "forward", None)
-
-        grad = (grad,) if len(trainable_indices) == 1 else grad
-        return grad, forward
+        pass

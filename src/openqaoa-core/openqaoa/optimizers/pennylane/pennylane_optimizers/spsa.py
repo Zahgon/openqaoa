@@ -197,17 +197,7 @@ class SPSAOptimizer:
             tuple[list [array], float]: the new variable values :math:`\hat{\theta}_{k+1}` and the
             objective function output prior to the step.
         """
-        g = self.compute_grad(objective_fn, args, kwargs)
-        new_args = self.apply_grad(g, args)
-
-        self.k += 1
-
-        forward = objective_fn(*args, **kwargs)
-
-        # unwrap from list if one argument, cleaner return
-        if len(new_args) == 1:
-            return new_args[0], forward
-        return new_args, forward
+        pass
 
     def step(self, objective_fn, *args, **kwargs):
         r"""Update trainable arguments with one step of the optimizer. The number
@@ -221,16 +211,7 @@ class SPSAOptimizer:
         Returns:
             list [array]: the new variable values :math:`\hat{\theta}_{k+1}`.
         """
-        g = self.compute_grad(objective_fn, args, kwargs)
-        new_args = self.apply_grad(g, args)
-
-        self.k += 1
-
-        # unwrap from list if one argument, cleaner return
-        if len(new_args) == 1:
-            return new_args[0]
-
-        return new_args
+        pass
 
     def compute_grad(self, objective_fn, args, kwargs):
         r"""Approximate the gradient of the objective function at the
@@ -246,40 +227,7 @@ class SPSAOptimizer:
             tuple (array): NumPy array containing the gradient
                 :math:`\hat{g}_k(\hat{\theta}_k)`
         """
-        ck = self.c / self.k**self.gamma
-
-        delta = []
-        thetaplus = list(args)
-        thetaminus = list(args)
-
-        for index, arg in enumerate(args):
-            if getattr(arg, "requires_grad", False):
-                # Use the symmetric Bernoulli distribution to generate
-                # the coordinates of delta. Note that other distributions
-                # may also be used (they need to satisfy certain conditions).
-                # Refer to the paper linked in the class docstring for more info.
-                di = np.random.choice([-1, 1], size=arg.shape)
-                multiplier = ck * di
-                thetaplus[index] = arg + multiplier
-                thetaminus[index] = arg - multiplier
-                delta.append(di)
-        yplus = objective_fn(*thetaplus, **kwargs)
-        yminus = objective_fn(*thetaminus, **kwargs)
-        try:
-            if np.prod(objective_fn.func(*args).shape(objective_fn.device)) > 1:
-                raise ValueError(
-                    "The objective function must be a scalar function for the gradient "
-                    "to be computed."
-                )
-        except AttributeError:
-            if yplus.size > 1:
-                raise ValueError(  # pylint: disable=raise-missing-from
-                    "The objective function must be a scalar function for the gradient "
-                    "to be computed."
-                )
-        grad = [(yplus - yminus) / (2 * ck * di) for di in delta]
-
-        return tuple(grad)
+        pass
 
     def apply_grad(self, grad, args):
         r"""Update the variables to take a single optimization step.
@@ -291,12 +239,4 @@ class SPSAOptimizer:
 
         Returns:
             list [array]: the new values :math:`\hat{\theta}_{k+1}`"""
-        self.ak = self.a / (self.A + self.k) ** self.alpha
-        args_new = list(args)
-        trained_index = 0
-        for index, arg in enumerate(args):
-            if getattr(arg, "requires_grad", False):
-                args_new[index] = arg - self.ak * grad[trained_index]
-                trained_index += 1
-
-        return args_new
+        pass

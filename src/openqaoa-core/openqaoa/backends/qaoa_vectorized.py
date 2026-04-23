@@ -43,27 +43,27 @@ P1 = csc_matrix(np.array([[0, 0], [0, 1]]))
 
 # Parametrised rotations
 def RX(theta: float) -> csc_matrix:
-    return csc_matrix(expm(-1j * theta * constX / 2))
+    pass
 
 
 def RY(theta: float) -> csc_matrix:
-    return csc_matrix(expm(-1j * theta * constY / 2))
+    pass
 
 
 def RZ(theta: float) -> csc_matrix:
-    return csc_matrix(expm(-1j * theta * constZ / 2))
+    pass
 
 
 def CR_Z(theta: float) -> csc_matrix:
-    return kron(P0, constI, format="csc") + kron(P1, RZ(theta), format="csc")
+    pass
 
 
 def ZZ(theta: float) -> csc_matrix:
-    return diags([1, np.exp(-1j * theta), np.exp(-1j * theta), 1], 0, format="csc")
+    pass
 
 
 def CPHASE(theta: float) -> csc_matrix:
-    return diags([1, 1, 1, np.exp(1j * theta)], 0, format="csc")
+    pass
 
 
 def _get_perm(n_qubits: int, qubits: list) -> list:
@@ -88,16 +88,7 @@ def _get_perm(n_qubits: int, qubits: list) -> list:
         the inverse permutation, taking them back to where they belong
         from the beginning
     """
-
-    # Get modified indices of qubits to coincide with indexing from the right
-    qubits = [np.arange(n_qubits)[::-1][i] for i in qubits]
-
-    # Permute the active qubits to the beginning of the register
-    other_qubits = list(set(np.arange(n_qubits)) - set(qubits))
-    perm = qubits + other_qubits
-    perminv = list(np.argsort(perm))
-
-    return perm, perminv
+    pass
 
 
 def _permute_qubits(wavefn: np.ndarray, perm: list) -> np.ndarray:
@@ -119,11 +110,7 @@ def _permute_qubits(wavefn: np.ndarray, perm: list) -> np.ndarray:
     wavefn:
         The permuted wavefunction.
     """
-
-    # Permute according to specified perm
-    wavefn = np.transpose(wavefn, perm)
-
-    return wavefn
+    pass
 
 
 def _build_cost_hamiltonian(
@@ -150,62 +137,7 @@ def _build_cost_hamiltonian(
         to a [2]*n_qubits dimensional array
 
     """
-
-    bias_qubits = cost_hamiltonian.qubits_singles
-    biases = cost_hamiltonian.single_qubit_coeffs
-    pairs = cost_hamiltonian.qubits_pairs
-    coeffs = cost_hamiltonian.pair_qubit_coeffs
-
-    terms = cost_hamiltonian.terms
-    weights = cost_hamiltonian.coeffs
-
-    # Check for non-classical terms
-    cost_ham_pauli_str_lst = [term.pauli_str for term in terms]
-    for term in cost_ham_pauli_str_lst:
-        if str(term) != "Z" and str(term) != "ZZ":
-            raise Exception(
-                f"Currently, only classical cost Hamiltonians"
-                "that consists of 'Z' and 'ZZ' terms are supported,"
-                "but a '{term}' term was encountered."
-            )
-
-    ## ZZ operator on first two qubits, identity on all others to the right
-    # Diagonal matrix (vector) for cost function
-    iden_plus = np.ones(2 ** (n_qubits - 2), dtype=int)
-    iden_minus = -1 * np.ones(2 ** (n_qubits - 1), dtype=int)
-    ZZ_op = np.hstack((iden_plus, np.hstack((iden_minus, iden_plus))))
-    ZZ_op.shape = [2] * n_qubits
-
-    ## Z operator on first qubit, identity on all others to the right
-    Z_op = np.hstack(
-        (
-            np.ones(2 ** (n_qubits - 1), dtype=int),
-            -1 * np.ones(2 ** (n_qubits - 1), dtype=int),
-        )
-    )
-    Z_op.shape = [2] * n_qubits
-
-    ham_op = np.zeros([2] * n_qubits)
-    for j in range(len(pairs)):
-        perm, perminv = _get_perm(n_qubits, pairs[j].qubit_indices)
-        ZZ_op = _permute_qubits(ZZ_op, perminv)
-
-        ham_op += coeffs[j] * ZZ_op
-
-        ZZ_op = _permute_qubits(ZZ_op, perm)
-
-    for j in range(len(bias_qubits)):
-        perm, perminv = _get_perm(n_qubits, [bias_qubits[j].qubit_indices])
-        Z_op = _permute_qubits(Z_op, perminv)
-
-        ham_op += biases[j] * Z_op
-
-        Z_op = _permute_qubits(Z_op, perm)
-
-    # add the constant term from the hamiltonian
-    ham_op += cost_hamiltonian.constant
-
-    return ham_op
+    pass
 
 
 class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
@@ -342,15 +274,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        rotation_angle = np.pi
-        C = np.cos(rotation_angle / 2)
-        S = -1j * np.sin(rotation_angle / 2)
-        wfn = (C * self.wavefn) + (
-            S * np.flip(self.wavefn, self.n_qubits - qubit_1 - 1)
-        )
-
-        self.wavefn = wfn
+        pass
 
     def apply_rx(self, qubit_1: int, rotation_angle: float):
         r"""
@@ -378,14 +302,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        C = np.cos(rotation_angle / 2)
-        S = -1j * np.sin(rotation_angle / 2)
-        wfn = (C * self.wavefn) + (
-            S * np.flip(self.wavefn, self.n_qubits - qubit_1 - 1)
-        )
-
-        self.wavefn = wfn
+        pass
 
     def apply_ry(self, qubit_1: int, rotation_angle: float):
         r"""
@@ -413,27 +330,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        wfn = copy(self.wavefn)
-
-        # multiply slices with i/-i
-        slc_0 = tuple(
-            0 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_1 = tuple(
-            1 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        wfn[slc_0] *= -1j
-        wfn[slc_1] *= 1j
-
-        C = np.cos(rotation_angle / 2)
-        S = 1j * np.sin(rotation_angle / 2)
-
-        self.wavefn = (C * self.wavefn) + (
-            S * np.flip(wfn, self.n_qubits - qubit_1 - 1)
-        )
+        pass
 
     def apply_rz(self, qubit_1: int, rotation_angle: float):
         r"""
@@ -461,18 +358,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        slc_0 = tuple(
-            0 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_1 = tuple(
-            1 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-
-        self.wavefn[slc_0] *= np.exp(-1j * rotation_angle / 2)
-        self.wavefn[slc_1] *= np.exp(1j * rotation_angle / 2)
+        pass
 
     def apply_rxx(self, qubit_1: int, qubit_2: int, rotation_angle: float):
         r"""
@@ -506,19 +392,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        # SH TODO : investigate if slicing 01 and 10 coefficients and swapping once them is faster than flipping twice
-        C = np.cos(rotation_angle / 2)
-        S = -1j * np.sin(rotation_angle / 2)
-
-        wfn = (C * self.wavefn) + (
-            S
-            * np.flip(
-                np.flip(self.wavefn, self.n_qubits - qubit_1 - 1),
-                self.n_qubits - qubit_2 - 1,
-            )
-        )
-        self.wavefn = wfn
+        pass
 
     def apply_ryy(self, qubit_1: int, qubit_2: int, rotation_angle: float):
         r"""
@@ -552,41 +426,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        wfn = copy(self.wavefn)
-
-        slc_q1_0 = tuple(
-            0 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_q1_1 = tuple(
-            1 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_q2_0 = tuple(
-            0 if i == self.n_qubits - qubit_2 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_q2_1 = tuple(
-            1 if i == self.n_qubits - qubit_2 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-
-        wfn[slc_q1_0] *= 1j
-        wfn[slc_q1_1] *= -1j
-
-        wfn[slc_q2_0] *= -1j
-        wfn[slc_q2_1] *= 1j
-
-        C = np.cos(rotation_angle / 2)
-        S = 1j * np.sin(rotation_angle / 2)
-
-        self.wavefn = (C * self.wavefn) + (
-            S
-            * np.flip(
-                np.flip(wfn, self.n_qubits - qubit_1 - 1), self.n_qubits - qubit_2 - 1
-            )
-        )
+        pass
 
     def apply_rzz(self, qubit_1: int, qubit_2: int, rotation_angle: float):
         r"""
@@ -619,41 +459,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        """
-        # Note : one can also slice the 01 and 10 elements:
-        slc_pair01 = tuple(1 if i == self.n_qubits - qubit_1 - 1
-                           else 0 if i == self.n_qubits - qubit_2 - 1
-                           else slice(None) for i in range(self.n_qubits))
-        slc_pair10 = tuple(1 if i == self.n_qubits - qubit_2 - 1
-                           else 0 if i == self.n_qubits - qubit_1 - 1
-                           else slice(None) for i in range(self.n_qubits))
-        """
-
-        slc_pair00 = tuple(
-            0
-            if i
-            in [
-                self.n_qubits - qubit_1 - 1,
-                self.n_qubits - qubit_2 - 1,
-            ]
-            else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_pair11 = tuple(
-            1
-            if i
-            in [
-                self.n_qubits - qubit_1 - 1,
-                self.n_qubits - qubit_2 - 1,
-            ]
-            else slice(None)
-            for i in range(self.n_qubits)
-        )
-
-        self.wavefn[slc_pair00] *= np.exp(-1j * rotation_angle)
-        self.wavefn[slc_pair11] *= np.exp(-1j * rotation_angle)
-        self.wavefn *= np.exp(1j * rotation_angle / 2)
+        pass
 
     def apply_rxy(self, qubit_1: int, qubit_2: int, rotation_angle: float):
         """
@@ -674,29 +480,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        wfn = copy(self.wavefn)
-
-        # Action of Y part
-        slc_q2_0 = tuple(
-            0 if i == self.n_qubits - qubit_2 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_q2_1 = tuple(
-            1 if i == self.n_qubits - qubit_2 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        wfn[slc_q2_0] *= -1j
-        wfn[slc_q2_1] *= 1j
-
-        C = np.cos(rotation_angle / 2)
-        S = 1j * np.sin(rotation_angle / 2)
-        self.wavefn = (C * self.wavefn) + (
-            S
-            * np.flip(
-                np.flip(wfn, self.n_qubits - qubit_1 - 1), self.n_qubits - qubit_2 - 1
-            )
-        )
+        pass
 
     def apply_rzx(self, qubit_1: int, qubit_2: int, rotation_angle: float):
         """
@@ -717,26 +501,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        wfn = copy(self.wavefn)
-
-        # Action of Z part
-        slc_q2_0 = tuple(
-            0 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_q2_1 = tuple(
-            1 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        wfn[slc_q2_0] *= 1
-        wfn[slc_q2_1] *= -1
-
-        C = np.cos(rotation_angle / 2)
-        S = -1j * np.sin(rotation_angle / 2)
-        self.wavefn = (C * self.wavefn) + (
-            S * np.flip(wfn, self.n_qubits - qubit_2 - 1)
-        )
+        pass
 
     def apply_ryz(self, qubit_1: int, qubit_2: int, rotation_angle: float):
         """
@@ -757,38 +522,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-
-        wfn = copy(self.wavefn)
-
-        # Action of Y part
-        slc_q1_0 = tuple(
-            0 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_q1_1 = tuple(
-            1 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        wfn[slc_q1_0] *= -1j
-        wfn[slc_q1_1] *= 1j
-
-        # Action of Z part
-        slc_q2_0 = tuple(
-            0 if i == self.n_qubits - qubit_2 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_q2_1 = tuple(
-            1 if i == self.n_qubits - qubit_2 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        wfn[slc_q2_0] *= 1
-        wfn[slc_q2_1] *= -1
-
-        C = np.cos(rotation_angle / 2)
-        S = 1j * np.sin(rotation_angle / 2)
-        self.wavefn = (C * self.wavefn) + (
-            S * np.flip(wfn, self.n_qubits - qubit_1 - 1)
-        )
+        pass
 
     def apply_hadamard(self, qubit_1: int):
         """
@@ -803,23 +537,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         -------
             None
         """
-        # TODO : Combine init_hadamard and prepend_state into one.
-        # vectorized hadamard gate, for when init_hadamard = True
-        wfn = copy(self.wavefn)
-
-        slc_0 = tuple(
-            0 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        slc_1 = tuple(
-            1 if i == self.n_qubits - qubit_1 - 1 else slice(None)
-            for i in range(self.n_qubits)
-        )
-        wfn[slc_1] *= -1
-        wfn[slc_0] += self.wavefn[slc_1]
-        wfn[slc_1] += self.wavefn[slc_0]
-
-        self.wavefn = wfn / np.sqrt(2)
+        pass
 
     def qaoa_circuit(self, params: Type[QAOAVariationalBaseParams]):
         """
@@ -936,23 +654,7 @@ class QAOAvectorizedBackendSimulator(QAOABaseBackendStatevector):
         std_dev:
             The standard deviation of the cost function wrt the state generated by the circuit.
         """
-
-        self.qaoa_circuit(params)
-
-        # Reshape wavefunction
-        wavefn_ = self.wavefn
-
-        self.measurement_outcomes = wavefn_.flatten()
-
-        # Compute the expectation value and its standard deviation
-        ham_wf = self.ham_op * wavefn_
-        exp_val = np.real(np.vdot(wavefn_, ham_wf))
-
-        exp_val_sq = np.real(np.vdot(ham_wf, ham_wf))
-        std_dev = (exp_val_sq - exp_val**2) ** 0.5
-        out = exp_val, std_dev
-
-        return out
+        pass
 
     def reset_circuit(self):
         """

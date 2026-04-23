@@ -44,28 +44,7 @@ class RQAOAResult(dict):
         dict
             The results as a dictionary.
         """
-
-        results = {k: v for k, v in self.items()}
-        results["intermediate_steps"] = []
-        for step in self["intermediate_steps"]:
-            results["intermediate_steps"].append(
-                {
-                    "counter": step["counter"],
-                    "problem": step["problem"].asdict(),
-                    "qaoa_results": step["qaoa_results"].asdict(
-                        keep_cost_hamiltonian,
-                        complex_to_string,
-                        intermediate_measurements,
-                    ),
-                    "exp_vals_z": step["exp_vals_z"].tolist(),
-                    "corr_matrix": step["corr_matrix"].tolist(),
-                }
-            )
-        return (
-            results
-            if exclude_keys == []
-            else delete_keys_from_dict(results, exclude_keys)
-        )
+        pass
 
     @classmethod
     def from_dict(cls, dictionary: dict):
@@ -106,56 +85,47 @@ class RQAOAResult(dict):
         """
         Returns the solution of the optimization.
         """
-        return self["solution"]
+        pass
 
     def get_qaoa_results(self, step):
         """
         Returns the i-th qaoa step of the RQAOA.
         """
-        return self["intermediate_steps"][step]["qaoa_results"]
+        pass
 
     def get_qaoa_optimized_angles(self, step):
         """
         Returns the optimized angles of the i-th qaoa step of the RQAOA.
         """
-        return self.get_qaoa_results(step).optimized["angles"]
+        pass
 
     def get_problem(self, step):
         """
         Returns the QUBO problem in the i-th step of the RQAOA.
         """
-        return self["intermediate_steps"][step]["problem"]
+        pass
 
     def get_hamiltonian(self, step):
         """
         Returns the Hamiltonian of the i-th step of the RQAOA.
         """
-        return self.get_problem(step).hamiltonian
+        pass
 
     def get_exp_vals_z(self, step):
         """
         Returns the expectation values of the Z operator of the i-th step of the RQAOA.
         """
-        return self["intermediate_steps"][step]["exp_vals_z"]
+        pass
 
     def get_corr_matrix(self, step):
         """
         Returns the correlation matrix of the i-th step of the RQAOA.
         """
-        return self["intermediate_steps"][step]["corr_matrix"]
+        pass
 
     def plot_corr_matrix(self, step, cmap="cool", ax=None):
         """
         Plots the correlation matrix of the i-th step of the RQAOA.
         TODO : add more options
         """
-
-        if ax is None:
-            fig, ax = plt.subplots()
-        else:
-            fig = ax.get_figure()
-
-        im = ax.imshow(self.get_corr_matrix(step=step), cmap=cmap)
-        cbar = ax.figure.colorbar(im, ax=ax)
-        
-        return fig, ax
+        pass

@@ -60,24 +60,7 @@ class ShortestPath(Problem):
         -------
         A random instance of the Shortest Path problem.
         """
-
-        n_nodes, edge_probability, seed, source, dest = check_kwargs(
-            ["n_nodes", "edge_probability", "seed", "source", "dest"],
-            [None, None, 1234, 0, 1],
-            **kwargs,
-        )
-        G = nx.generators.random_graphs.fast_gnp_random_graph(
-            n=n_nodes, p=edge_probability, seed=seed
-        )
-
-        DEFAULT_WEIGHTS = 1.0
-
-        for u, v in G.edges():
-            G.edges[u, v]["weight"] = DEFAULT_WEIGHTS
-        for w in G.nodes():
-            G.nodes[w]["weight"] = DEFAULT_WEIGHTS
-
-        return ShortestPath(G, source, dest)
+        pass
 
     def terms_and_weights(self):
         """
@@ -88,103 +71,7 @@ class ShortestPath(Problem):
         terms_weights: tuple(list[list],list[float])
             Tuple containing list of terms and list of weights
         """
-        s = self.source
-        d = self.dest
-        n_nodes = self.G.number_of_nodes()
-        n_edges = self.G.number_of_edges()
-
-        # # Linear terms due to node weights
-        #     # For loop version
-        #     node_terms_weights = []
-        #     for i in range(n_nodes):
-        #         if i not in [s, d]:
-        #             shift = int(i>s)+int(i>d)
-        #             node_terms_weights.append(([i-shift], self.G.nodes[i]['weight']))
-        node_terms_weights = [
-            ([i - (int(i > s) + int(i > d))], self.G.nodes[i]["weight"])
-            for i in range(n_nodes)
-            if i not in [s, d]
-        ]
-
-        # Linear terms due to edge weights (shift of n_nodes-2 since we removed 2 nodes)
-        #     # For loop version
-        #     edge_terms_weights = []
-        #     for i, (u,v) in enumerate(self.G.edges()):
-        #         edge_terms_weights.append(([i+n_nodes-2], self.G.edges[u,v]['weights']))
-        edge_terms_weights = [
-            ([i + n_nodes - 2], self.G.edges[u, v]["weight"])
-            for i, (u, v) in enumerate(self.G.edges())
-        ]
-
-        # Source flow constraint
-        #     # For loop version
-        #     start_flow_terms_weights = []
-        #     for i, x in enumerate(self.G.edges()):
-        #         for j, y in enumerate(self.G.edges()):
-        #             if s in x and s in y:
-        #                 if i == j:
-        #                     start_flow_terms_weights.append(([i+n_nodes-2], -1))
-        #                 else:
-        #                     start_flow_terms_weights.append(([i+n_nodes-2,j+n_nodes-2], 1))
-        start_flow_terms_weights = [
-            ([i + n_nodes - 2], -1)
-            if i == j
-            else ([i + n_nodes - 2, j + n_nodes - 2], 1)
-            for i, x in enumerate(self.G.edges())
-            for j, y in enumerate(self.G.edges())
-            if (s in x and s in y)
-        ]
-
-        # Destination flow constraint
-        #     # For loop version
-        #     dest_flow_terms_weights = []
-        #     for i, x in enumerate(self.G.edges()):
-        #         for j, y in enumerate(self.G.edges()):
-        #             if d in x and d in y:
-        #                 if i == j:
-        #                     dest_flow_terms_weights.append(([i+n_nodes-2], -1))
-        #                 else:
-        #                     dest_flow_terms_weights.append(([i+n_nodes-2,j+n_nodes-2], 1))
-        dest_flow_terms_weights = [
-            ([i + n_nodes - 2], -1)
-            if i == j
-            else ([i + n_nodes - 2, j + n_nodes - 2], 1)
-            for i, x in enumerate(self.G.edges())
-            for j, y in enumerate(self.G.edges())
-            if (d in x and d in y)
-        ]
-
-        # Path flow constraint
-        path_flow_terms_weights = []
-        for i in range(n_nodes):
-            if i != d and i != s:
-                shift = int(i > s) + int(i > d)
-                path_flow_terms_weights.append(([i - shift], 4))
-                for j, x in enumerate(self.G.edges()):
-                    if i in x:
-                        path_flow_terms_weights.append(
-                            ([i - shift, j + n_nodes - 2], -4)
-                        )
-                    for k, y in enumerate(self.G.edges()):
-                        if i in x and i in y:
-                            if j == k:
-                                path_flow_terms_weights.append(([j + n_nodes - 2], 1))
-                            else:
-                                path_flow_terms_weights.append(
-                                    ([j + n_nodes - 2, k + n_nodes - 2], 1)
-                                )
-
-        return tuple(
-            zip(
-                *(
-                    node_terms_weights
-                    + edge_terms_weights
-                    + start_flow_terms_weights
-                    + dest_flow_terms_weights
-                    + path_flow_terms_weights
-                )
-            )
-        )
+        pass
 
     @property
     def qubo(self):
@@ -195,10 +82,4 @@ class ShortestPath(Problem):
         -------
         The QUBO encoding of this problem.
         """
-        n = self.G.number_of_nodes() + self.G.number_of_edges() - 2
-        # Extract terms and weights from the problem definition
-        terms, weights = self.terms_and_weights()
-
-        # Convert to Ising equivalent since variables are in {0, 1} rather than {-1, 1}
-        ising_terms, ising_weights = QUBO.convert_qubo_to_ising(n, terms, weights)
-        return QUBO(n, ising_terms, ising_weights, self.problem_instance)
+        pass

@@ -35,77 +35,11 @@ class SWAPGateMap(GateMap):
 
     @property
     def _decomposition_standard(self) -> List[Tuple]:
-        return [
-            (CX, [self.qubit_1, self.qubit_2]),
-            (CX, [self.qubit_2, self.qubit_1]),
-            (CX, [self.qubit_1, self.qubit_2]),
-        ]
+        pass
 
     @property
     def _decomposition_standard2(self) -> List[Tuple]:
-        return [
-            (
-                RZ,
-                [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (
-                RZ,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            # X gate decomposition
-            (RZ, [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RX,
-                [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RZ, [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RX,
-                [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, -np.pi / 2)],
-            ),
-            # X gate decomposition
-            (RZ, [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RX,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RZ, [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RX,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, -np.pi / 2)],
-            ),
-            (
-                RiSWAP,
-                [
-                    self.qubit_1,
-                    self.qubit_2,
-                    RotationAngle(lambda x: x, self.gate_label, np.pi),
-                ],
-            ),
-            (CZ, [self.qubit_1, self.qubit_2]),
-            # X gate decomposition
-            (RZ, [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RX,
-                [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RZ, [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RX,
-                [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, -np.pi / 2)],
-            ),
-            # X gate decomposition
-            (RZ, [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RX,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RZ, [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RX,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, -np.pi / 2)],
-            ),
-        ]
+        pass
 
 
 class RotationGateMap(GateMap):
@@ -116,49 +50,25 @@ class RotationGateMap(GateMap):
 
     @property
     def _decomposition_trivial(self) -> List[Tuple]:
-        return self._decomposition_standard
+        pass
 
 
 class RYGateMap(RotationGateMap):
     @property
     def _decomposition_standard(self) -> List[Tuple]:
-        return [
-            (
-                RY,
-                [
-                    self.qubit_1,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            )
-        ]
+        pass
 
 
 class RXGateMap(RotationGateMap):
     @property
     def _decomposition_standard(self) -> List[Tuple]:
-        return [
-            (
-                RX,
-                [
-                    self.qubit_1,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            )
-        ]
+        pass
 
 
 class RZGateMap(RotationGateMap):
     @property
     def _decomposition_standard(self) -> List[Tuple]:
-        return [
-            (
-                RZ,
-                [
-                    self.qubit_1,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            )
-        ]
+        pass
 
 
 class TwoQubitRotationGateMap(RotationGateMap):
@@ -169,53 +79,13 @@ class TwoQubitRotationGateMap(RotationGateMap):
 
     @property
     def _decomposition_trivial(self) -> List[Tuple]:
-        low_level_gate = eval(type(self).__name__.strip("GateMap"))
-        return [
-            (
-                low_level_gate,
-                [
-                    self.qubit_1,
-                    self.qubit_2,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            )
-        ]
+        pass
 
 
 class RXXGateMap(TwoQubitRotationGateMap):
     @property
     def _decomposition_standard(self) -> List[Tuple]:
-        return [
-            (
-                RY,
-                [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RX, [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RY,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RX, [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (CX, [self.qubit_1, self.qubit_2]),
-            (
-                RZ,
-                [
-                    self.qubit_2,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            ),
-            (CX, [self.qubit_1, self.qubit_2]),
-            (
-                RY,
-                [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RX, [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (
-                RY,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RX, [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-        ]
+        pass
 
 
 class RXYGateMap(TwoQubitRotationGateMap):
@@ -227,102 +97,23 @@ class RXYGateMap(TwoQubitRotationGateMap):
 class RYYGateMap(TwoQubitRotationGateMap):
     @property
     def _decomposition_standard(self) -> List[Tuple]:
-        return [
-            (
-                RX,
-                [self.qubit_1, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (
-                RX,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (CX, [self.qubit_1, self.qubit_2]),
-            (
-                RZ,
-                [
-                    self.qubit_2,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            ),
-            (CX, [self.qubit_1, self.qubit_2]),
-            (
-                RY,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, -np.pi / 2)],
-            ),
-            (
-                RX,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, -np.pi / 2)],
-            ),
-        ]
+        pass
 
 
 class RZXGateMap(TwoQubitRotationGateMap):
     @property
     def _decomposition_standard(self) -> List[Tuple]:
-        return [
-            (
-                RY,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RX, [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-            (CX, [self.qubit_1, self.qubit_2]),
-            (
-                RZ,
-                [
-                    self.qubit_2,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            ),
-            (CX, [self.qubit_1, self.qubit_2]),
-            (
-                RY,
-                [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi / 2)],
-            ),
-            (RX, [self.qubit_2, RotationAngle(lambda x: x, self.gate_label, np.pi)]),
-        ]
+        pass
 
 
 class RZZGateMap(TwoQubitRotationGateMap):
     @property
     def _decomposition_standard(self) -> List[Tuple]:
-        return [
-            (CX, [self.qubit_1, self.qubit_2]),
-            (
-                RZ,
-                [
-                    self.qubit_2,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            ),
-            (CX, [self.qubit_1, self.qubit_2]),
-        ]
+        pass
 
     @property
     def _decomposition_standard2(self) -> List[Tuple]:
-        return [
-            (
-                RZ,
-                [
-                    self.qubit_1,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            ),
-            (
-                RZ,
-                [
-                    self.qubit_2,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            ),
-            (
-                CPHASE,
-                [
-                    self.qubit_1,
-                    self.qubit_2,
-                    RotationAngle(lambda x: -2 * x, self.gate_label, self.angle_value),
-                ],
-            ),
-        ]
+        pass
 
 
 class RYZGateMap(TwoQubitRotationGateMap):
@@ -338,22 +129,11 @@ class RiSWAPGateMap(TwoQubitRotationGateMap):
 
     @property
     def _decomposition_standard(self) -> List[Tuple]:
-        total_decomp = RXXGateMap.decomposition
-        total_decomp.extend(RYYGateMap.decomposition)
-        return total_decomp
+        pass
 
     @property
     def _decomposition_standard2(self) -> List[Tuple]:
-        return [
-            (
-                RiSWAP,
-                [
-                    self.qubit_1,
-                    self.qubit_2,
-                    RotationAngle(lambda x: x, self.gate_label, self.angle_value),
-                ],
-            )
-        ]
+        pass
 
 
 class RotationGateMapFactory(object):
@@ -375,48 +155,7 @@ class RotationGateMapFactory(object):
         gatemap_type: GateMapType
             Gatemap type constructed
         """
-
-        pauli_terms = hamil_obj.terms
-        output_gates = []
-
-        one_qubit_count = 0
-        two_qubit_count = 0
-
-        for each_term in pauli_terms:
-            if each_term.pauli_str in RotationGateMapFactory.PAULI_OPERATORS:
-                pauli_str = each_term.pauli_str
-                qubit_indices = each_term.qubit_indices
-            elif each_term.pauli_str[::-1] in RotationGateMapFactory.PAULI_OPERATORS:
-                pauli_str = each_term.pauli_str[::-1]
-                qubit_indices = each_term.qubit_indices[::-1]
-            else:
-                raise ValueError("Hamiltonian contains non-Pauli terms")
-
-            try:
-                gate_class = RotationGateMapFactory.GATE_GENERATOR_GATEMAP_MAPPER[
-                    pauli_str
-                ]
-            except Exception:
-                raise Exception("Generating gates from Hamiltonian terms failed")
-
-            if len(each_term.qubit_indices) == 2:
-                gate = gate_class(qubit_indices[0], qubit_indices[1])
-                gate.gate_label.update_gatelabel(
-                    new_application_sequence=two_qubit_count,
-                    new_gatemap_type=gatemap_type,
-                )
-                output_gates.append(gate)
-                two_qubit_count += 1
-            elif len(each_term.qubit_indices) == 1:
-                gate = gate_class(qubit_indices[0])
-                gate.gate_label.update_gatelabel(
-                    new_application_sequence=one_qubit_count,
-                    new_gatemap_type=gatemap_type,
-                )
-                output_gates.append(gate)
-                one_qubit_count += 1
-
-        return output_gates
+        pass
 
     def gatemaps_layer_relabel(
         gatemap_list: List[GateMap], new_layer_number: int
@@ -430,11 +169,4 @@ class RotationGateMapFactory(object):
         gatemap_list: `List[RotationGateMap]
             The list of GateMap objects whose labels need to be udpated
         """
-        output_gate_list = []
-
-        for each_gatemap in gatemap_list:
-            new_gatemap = deepcopy(each_gatemap)
-            new_gatemap.gate_label.update_gatelabel(new_layer_number=new_layer_number)
-            output_gate_list.append(new_gatemap)
-
-        return output_gate_list
+        pass

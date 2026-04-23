@@ -74,23 +74,23 @@ class QAOAVariationalAnnealingParams(QAOAVariationalBaseParams):
 
     @shapedArray
     def schedule(self):
-        return self.p
+        pass
 
     @property
     def mixer_1q_angles(self):
-        return 2 * np.outer(self.mixer_time, self.mixer_1q_coeffs)
+        pass
 
     @property
     def mixer_2q_angles(self) -> np.ndarray:
-        return 2 * np.outer(self.mixer_time, self.mixer_2q_coeffs)
+        pass
 
     @property
     def cost_1q_angles(self):
-        return 2 * np.outer(self.cost_time, self.cost_1q_coeffs)
+        pass
 
     @property
     def cost_2q_angles(self):
-        return 2 * np.outer(self.cost_time, self.cost_2q_coeffs)
+        pass
 
     def update_from_raw(self, new_values):
         if len(new_values) != self.p:
@@ -101,7 +101,7 @@ class QAOAVariationalAnnealingParams(QAOAVariationalBaseParams):
         self.cost_time = self.schedule * self.dt
 
     def raw(self):
-        return self.schedule
+        pass
 
     @classmethod
     def linear_ramp_from_hamiltonian(

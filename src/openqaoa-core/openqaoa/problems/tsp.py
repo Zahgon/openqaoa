@@ -102,7 +102,7 @@ class TSP(Problem):
 
     @property
     def graph(self):
-        return self._G
+        pass
 
     @staticmethod
     def validate_coordinates(city_coordinates):
@@ -118,18 +118,7 @@ class TSP(Problem):
         -------
             None
         """
-        if not isinstance(city_coordinates, list):
-            raise TypeError("The coordinates should be a list")
-
-        for each_entry in city_coordinates:
-            if not isinstance(each_entry, tuple):
-                raise TypeError("The coordinates should be contained in a tuple")
-
-            for each_value in each_entry:
-                if not isinstance(each_value, float) and not isinstance(
-                    each_value, int
-                ):
-                    raise TypeError("The coordinates must be of type float or int")
+        pass
 
     @staticmethod
     def validate_distance_matrix(distance_matrix):
@@ -145,23 +134,7 @@ class TSP(Problem):
         -------
             None
         """
-        if not isinstance(distance_matrix, list):
-            raise TypeError("The distance matrix should be a list")
-
-        for each_entry in distance_matrix:
-            if not isinstance(each_entry, list):
-                raise TypeError("Each row in the distance matrix should be a list")
-
-            for each_value in each_entry:
-                if not isinstance(each_value, float) and not isinstance(
-                    each_value, int
-                ):
-                    raise TypeError(
-                        "The distance matrix entries must be of type float or int"
-                    )
-
-                if each_value < 0:
-                    raise ValueError("Distances should be positive")
+        pass
 
     @staticmethod
     def validate_graph(G):
@@ -177,13 +150,7 @@ class TSP(Problem):
         -------
             None
         """
-        # Set edge weights to be the distances between corresponding cities
-        for u, v, weight in G.edges(data="weight"):
-            if not isinstance(weight, float) and not isinstance(weight, int):
-                raise TypeError("The edge weights must be of type float or int")
-
-            if weight < 0:
-                raise ValueError("Edge weights should be positive")
+        pass
 
     @staticmethod
     def random_instance(**kwargs):
@@ -200,17 +167,7 @@ class TSP(Problem):
         -------
             A random instance of the Traveling Salesman problem.
         """
-        n_cities = check_kwargs(["n_cities"], [None], **kwargs)[0]
-
-        # Set a random number generator
-        seed = kwargs.get("seed", None)
-        seed = seed if isinstance(seed, int) else None
-        rng = np.random.default_rng(seed)
-
-        # Generate random coordinates in a box of size sqrt(n_cities) x sqrt(n_cities)
-        box_size = np.sqrt(n_cities)
-        city_coordinates = list(map(tuple, box_size * rng.random(size=(n_cities, 2))))
-        return TSP(city_coordinates=city_coordinates)
+        pass
 
     def terms_and_weights(self):
         """
@@ -224,116 +181,7 @@ class TSP(Problem):
         Tuple[List[List[int]], List[float]]
             Tuple containing a list with the terms and a list with the corresponding weights.
         """
-
-        # Constants (flags) useful for the helper function below
-        ZERO_VALUED_VARIABLE = -2
-        ONE_VALUED_VARIABLE = -1
-
-        def get_variable_index(v, j):
-            """
-            Returns the actual configuration index given the two indices v (city) and j (step),
-            to mirror the formulation given in https://arxiv.org/pdf/1302.5843.pdf. Whenever the
-            city or step probed is the first one, it can also return a flag saying whether the
-            variable is 0 (flag=-2) or 1 (flag=-1), since the first city is fixed to reduce the
-            number of variables).
-            """
-            if j > self.n_cities + 1 or v > self.n_cities:
-                raise ValueError("Index out of bounds")
-
-            # Whenever the step is the first one (or n+1 equivalently)
-            if j == 1 or j == self.n_cities + 1:
-                # If the city is the first one, we have x_{1, 1} = 1
-                if v == 1:
-                    variable_index = ONE_VALUED_VARIABLE
-                # Else we have x_{v, 1} = 0
-                else:
-                    variable_index = ZERO_VALUED_VARIABLE
-
-            # When step j>1 is given
-            else:
-                # If first node, then x_{1, j} = 0
-                if v == 1:
-                    variable_index = ZERO_VALUED_VARIABLE
-                # Else return the index corresponding to variable x_{v, j}
-                else:
-                    variable_index = (j - 2) * (self.n_cities - 1) + (v - 2)
-
-            return variable_index
-
-        # Init the various terms
-        constant_term = 0
-        single_terms = []
-        interaction_terms = []
-
-        # Constraints ensuring that a city only appears once in the cycle, and that there is only one city per step
-        # (note that it was simplified to account that the first city is always city 1)
-        constant_term += 2 * self.A * (self.n_cities - 1)
-
-        for v in range(2, self.n_cities + 1):
-            for j in range(2, self.n_cities + 1):
-                single_terms.append(([get_variable_index(v, j)], -4 * self.A))
-
-        for k in range(2, self.n_cities + 1):
-            for l in range(2, self.n_cities + 1):
-                for v in range(2, self.n_cities + 1):
-                    interaction_terms.append(
-                        ([get_variable_index(v, k), get_variable_index(v, l)], self.A)
-                    )
-
-        for j in range(2, self.n_cities + 1):
-            for u in range(2, self.n_cities + 1):
-                for v in range(2, self.n_cities + 1):
-                    interaction_terms.append(
-                        ([get_variable_index(u, j), get_variable_index(v, j)], self.A)
-                    )
-
-        # Constraint which penalizes going through edges which are not part of the graph
-        for u, v in nx.complement(self.graph).edges():
-            for j in range(1, self.n_cities + 1):
-                interaction_terms.append(
-                    (
-                        [
-                            get_variable_index(u + 1, j),
-                            get_variable_index(v + 1, j + 1),
-                        ],
-                        self.A,
-                    )
-                )
-
-        # Terms to account for the path cost
-        for u, v in self.graph.edges():
-            for j in range(1, self.n_cities + 1):
-                interaction_terms.append(
-                    (
-                        [
-                            get_variable_index(u + 1, j),
-                            get_variable_index(v + 1, j + 1),
-                        ],
-                        self.B * self.graph[u][v]["weight"],
-                    )
-                )
-
-        # Filtering linear and quadratic terms such that variables which are fixed (and have been flagged)
-        # can be processed accordingly
-        filtered_interaction_terms = []
-        for interaction, weight in single_terms + interaction_terms:
-            # If the term is non-zero (so no flag=-2 is present), we should consider it
-            if ZERO_VALUED_VARIABLE not in interaction:
-                # If the same variable appears in a quadratic term, it becomes a linear term
-                if len(interaction) == 2 and interaction[0] == interaction[1]:
-                    interaction.pop()
-
-                # Update interaction to reduce the degree of a term if some variables are set to 1
-                # (that is remove all flag=-1)
-                interaction = list(
-                    filter(lambda a: a != ONE_VALUED_VARIABLE, interaction)
-                )
-
-                # Add the updated term
-                filtered_interaction_terms.append((interaction, weight))
-
-        # Unzip to retrieve terms and weights in separate sequences
-        return tuple(zip(*(filtered_interaction_terms + [([], constant_term)])))
+        pass
 
     @property
     def qubo(self):
@@ -344,12 +192,7 @@ class TSP(Problem):
         -------
             The QUBO encoding of this problem.
         """
-        n = (self.n_cities - 1) ** 2
-        terms, weights = self.terms_and_weights()
-
-        # Convert to Ising equivalent since variables are in {0, 1} rather than {-1, 1}
-        ising_terms, ising_weights = QUBO.convert_qubo_to_ising(n, terms, weights)
-        return QUBO(n, ising_terms, ising_weights, self.problem_instance)
+        pass
 
 
 class TSP_LP(VRP):
@@ -415,27 +258,7 @@ class TSP_LP(VRP):
         -------
             A random instance of the vehicle routing problem.
         """
-        n_nodes = kwargs.get("n_nodes", 6)
-        seed = kwargs.get("seed", None)
-        method = kwargs.get("method", "slack")
-        if method == "slack":
-            penalty = kwargs.get("penalty", 4)
-        elif method == "unbalanced":
-            penalty = kwargs.get("penalty", [4, 1, 1])
-        else:
-            raise ValueError(f"The method '{method}' is not valid.")
-        subtours = kwargs.get("subtours", -1)
-        rng = np.random.default_rng(seed)
-        G = nx.Graph()
-        G.add_nodes_from(range(n_nodes))
-        pos = [[0, 0]]
-        pos += [list(2 * rng.random(2) - 1) for _ in range(n_nodes - 1)]
-        for i in range(n_nodes - 1):
-            for j in range(i + 1, n_nodes):
-                r = np.sqrt((pos[i][0] - pos[j][0]) ** 2 + (pos[i][1] - pos[j][1]) ** 2)
-                G.add_weighted_edges_from([(i, j, r)])
-
-        return TSP_LP(G, pos=pos, subtours=subtours, method=method, penalty=penalty)
+        pass
 
     def get_distance(self, sol):
         """
@@ -452,15 +275,4 @@ class TSP_LP(VRP):
             Total distance of the current solution.
 
         """
-        cities = self.G.number_of_nodes()
-        if isinstance(sol, str):
-            solution = {}
-            for n, var in enumerate(self.docplex_model.iter_binary_vars()):
-                solution[var.name] = int(sol[n])
-            sol = solution
-        total_distance = 0
-        for i in range(cities):
-            for j in range(i + 1, cities):
-                if sol[f"x_{i}_{j}"]:
-                    total_distance += self.G.edges[i, j]["weight"]
-        return total_distance
+        pass

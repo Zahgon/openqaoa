@@ -144,25 +144,7 @@ class PauliOp:
         --------
         >>> PauliOp('YZX',(3,1,2)) -> PauliOp('ZXY',(1,2,3)) with appropriate phase.
         """
-        # Initialize sorted pauli string and indices
-        sorted_pauli_str = ""
-        sorted_qubit_indices = []
-
-        # Sorting
-        for index, string in sorted(zip(qubit_indices, pauli_str)):
-            # Ensure string is a valid Pauli operator
-            if string not in PAULIS_SET:
-                raise ValueError(
-                    f"{string} is not a valid Pauli. Please choose from the set {PAULIS_SET}"
-                )
-
-            # Store sorted indices and strings
-            sorted_qubit_indices.append(index)
-            sorted_pauli_str += string
-
-        sorted_qubit_indices = tuple(sorted_qubit_indices)
-
-        return sorted_qubit_indices, sorted_pauli_str
+        pass
 
     @staticmethod
     def _simplify(pauli_str: str, qubit_indices: Tuple[int]):
@@ -187,76 +169,21 @@ class PauliOp:
         --------
         PauliOp('XZX',(3,2,2)) -> PauliOp('XY',(3,2)) with appropriate phase.
         """
-        new_phase = 1
-
-        qubit_reps = Counter(qubit_indices)
-
-        # If no repetitions, do nothing
-        if len(qubit_indices) == len(qubit_reps.values()):
-            new_pauli_str = pauli_str
-            new_qubit_indices = qubit_indices
-
-        # If repetitions present, simplify operator
-        else:
-            # Extract spins with multiple operators
-            repeating_indices = [index for index, rep in qubit_reps.items() if rep > 1]
-
-            paulis_list_to_contract = []
-
-            # Extract operators to be simpilfied
-            for index in repeating_indices:
-                paulis_list_to_contract.append(
-                    [
-                        pauli_str[i]
-                        for i in range(len(qubit_indices))
-                        if qubit_indices[i] == index
-                    ]
-                )
-
-            # Simplify
-            for paulis in paulis_list_to_contract:
-                i = 0
-
-                # Repeat until all operators have been simplified
-                while len(paulis) > 1:
-                    pauli_mult = paulis[i] + paulis[i + 1]
-                    paulis[0] = PAULI_MULT_RULES[pauli_mult]
-                    new_phase *= PAULI_PHASE_MAPPERS[pauli_mult]
-                    paulis.pop(i + 1)
-
-            # Store simplified strings and indices
-            repeating_pauli_str = "".join(pauli[0] for pauli in paulis_list_to_contract)
-            non_repeating_indices = [
-                index for index, rep in qubit_reps.items() if rep == 1
-            ]
-            non_repeating_paulis = "".join(
-                pauli_str[list(qubit_indices).index(idx)]
-                for idx in non_repeating_indices
-            )
-
-            new_pauli_str = non_repeating_paulis + repeating_pauli_str
-            new_qubit_indices = tuple(non_repeating_indices + repeating_indices)
-
-        return new_pauli_str, new_qubit_indices, new_phase
+        pass
 
     @property
     def _is_trivial(self) -> bool:
         """
         Returns `True` if the PauliOp only contains identity terms `'I'`.
         """
-        return self.pauli_str == "I" * len(self.qubit_indices)
+        pass
 
     @property
     def matrix(self):
         """
         Matrix representation of the Pauli Operator.
         """
-        # Initialize matrix representation
-        mat = PAULI_MAPPERS[self.pauli_str[0]]
-
-        for pauli in self.pauli_str[1:]:
-            mat = np.kron(mat, PAULI_MAPPERS[pauli])
-        return mat
+        pass
 
     def __len__(self):
         """
@@ -387,14 +314,14 @@ class PauliOp:
         """
         Pauli Z operator.
         """
-        return cls("Z", (qubit_idx,))
+        pass
 
     @classmethod
     def I(cls, qubit_idx):
         """
         Pauli identity operator.
         """
-        return cls("I", (qubit_idx,))
+        pass
 
 
 class Hamiltonian:
@@ -495,29 +422,13 @@ class Hamiltonian:
         """
         List of qubits from 0 to n-1 in Hamiltonian.
         """
-        return list(range(self.n_qubits))
+        pass
 
     def _divide_into_singles_pairs(self):
         """
         Extract terms and coefficients for linear and quadratic terms in the Hamiltonian.
         """
-
-        self.qubits_pairs = []
-        self.qubits_singles = []
-        self.single_qubit_coeffs = []
-        self.pair_qubit_coeffs = []
-
-        for term, coeff in zip(self.terms, self.coeffs):
-            if len(term) == 1:
-                self.qubits_singles.append(term)
-                self.single_qubit_coeffs.append(coeff)
-            elif len(term) == 2:
-                self.qubits_pairs.append(term)
-                self.pair_qubit_coeffs.append(coeff)
-            else:
-                raise NotImplementedError(
-                    "Hamiltonian only supports Linear and Quadratic terms"
-                )
+        pass
 
     def __str__(self):
         """
@@ -545,12 +456,7 @@ class Hamiltonian:
         hamiltonian_expression: `sympy.Symbol`
             Symbolic expression for the Hamiltonian.
         """
-
-        # Generate expression
-        hamiltonian_expression = Symbol(str(self.constant))
-        for term, coeff in zip(self.terms, self.coeffs):
-            hamiltonian_expression += Symbol(str(coeff) + term.__str__())
-        return hamiltonian_expression
+        pass
 
     # A function that outputs a dictionary of the Hamiltonian terms and coefficients
     def hamiltonian_dict(self, classical: bool = True):
@@ -609,35 +515,7 @@ class Hamiltonian:
         hamil_squared: `Hamiltonian`
             Hamiltonian squared.
         """
-        hamil_sq_terms = []
-        hamil_sq_coeffs = []
-        hamil_sq_constant = self.constant**2
-
-        for i, term1 in enumerate(self.terms):
-            for j, term2 in enumerate(self.terms):
-                new_term = term1 * term2
-
-                # If multiplication yields a constant add it to hamiltonian constant
-                if new_term.pauli_str == "":
-                    hamil_sq_constant += self.coeffs[i] * self.coeffs[j]
-
-                # If it yields non-trivial term add it to list of terms
-                else:
-                    new_phase = new_term.phase
-                    new_coeff = self.coeffs[i] * self.coeffs[j]
-                    hamil_sq_terms.append(new_term)
-                    hamil_sq_coeffs.append(new_coeff)
-
-        hamil_sq_terms.extend(self.terms)
-        hamil_sq_coeffs.extend([2 * self.constant * coeff for coeff in self.coeffs])
-
-        hamil_squared = Hamiltonian(
-            hamil_sq_terms,
-            hamil_sq_coeffs,
-            hamil_sq_constant,
-            divide_into_singles_and_pairs=False,
-        )
-        return hamil_squared
+        pass
 
     @classmethod
     def classical_hamiltonian(
@@ -663,29 +541,7 @@ class Hamiltonian:
         Hamiltonian:
             Classical Hamiltonian.
         """
-        pauli_ops = []
-        pauli_coeffs = []
-
-        for term, coeff in zip(terms, coeffs):
-            # Check coeffcient type
-            if not isinstance(coeff, int) and not isinstance(coeff, float):
-                raise ValueError(
-                    "Classical Hamiltonians only support Integer or Float coefficients"
-                )
-
-            # Construct Hamiltonian terms from Pauli operators
-            if len(term) == 2:
-                pauli_ops.append(PauliOp("ZZ", term))
-                pauli_coeffs.append(coeff)
-            elif len(term) == 1:
-                pauli_ops.append(PauliOp("Z", term))
-                pauli_coeffs.append(coeff)
-            elif len(term) == 0:
-                constant += coeff
-            else:
-                raise ValueError("Hamiltonian only supports Linear and Quadratic terms")
-
-        return cls(pauli_ops, pauli_coeffs, constant)
+        pass
 
     @property
     def as_matrix(self):
@@ -697,33 +553,4 @@ class Hamiltonian:
         H_mat:
             sparse matrix of Hamiltonian.
         """
-
-        if self.n_qubits > 20:
-            raise ValueError("number of qubits exceeds maximum of 20")
-
-        p_mat_dict = {
-            "X": csr_matrix([[0, 1], [1, 0]]),
-            "Y": csr_matrix([[0.0, -1j], [1j, 0.0]]),
-            "Z": csr_matrix([[1, 0], [0, -1]]),
-            "I": csr_matrix([[1, 0], [0, 1]]),
-        }
-
-        converter = lambda s: p_mat_dict[s]
-
-        # vectorized function to map single qubit pauli strings to sparse matrix
-        vfunc = np.vectorize(converter)
-
-        base = np.array(["I" for _ in range(self.n_qubits)])
-
-        H_mat = reduce(sparse_kron, vfunc(base)) * self.constant
-        for P, coeff in zip(self.terms, self.coeffs):
-            temp = base.copy()
-
-            # replace single qubit pauli I in base term
-            # with single qubit pauli operators according to qubit_indices and pauli_strs in P
-            temp[np.array(P.qubit_indices)] = np.array(list(P.pauli_str))
-
-            # take kronecker product of sparse list of matrices
-            H_mat += reduce(sparse_kron, vfunc(temp)) * coeff
-
-        return H_mat
+        pass

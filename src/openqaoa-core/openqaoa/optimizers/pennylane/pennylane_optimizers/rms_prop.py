@@ -63,23 +63,7 @@ class RMSPropOptimizer(AdagradOptimizer):
         Returns:
             list [array]: the new values :math:`x^{(t+1)}`
         """
-        args_new = list(args)
-
-        if self.accumulation is None:
-            self.accumulation = [0.0] * len(args)
-
-        trained_index = 0
-        for index, arg in enumerate(args):
-            if getattr(arg, "requires_grad", False):
-                self._update_accumulation(index, grad[trained_index])
-                args_new[index] = (
-                    arg
-                    - (self.stepsize / sqrt(self.accumulation[index] + self.eps))
-                    * grad[trained_index]
-                )
-                trained_index += 1
-
-        return args_new
+        pass
 
     def _update_accumulation(self, index, grad):
         r"""Update the accumulation with the gradient.
@@ -88,6 +72,4 @@ class RMSPropOptimizer(AdagradOptimizer):
             index (int): index of argument to update.
             grad (ndarray): gradient at the index.
         """
-        self.accumulation[index] = (
-            self.decay * self.accumulation[index] + (1 - self.decay) * grad**2
-        )
+        pass

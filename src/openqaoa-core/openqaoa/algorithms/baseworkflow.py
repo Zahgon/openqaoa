@@ -36,12 +36,7 @@ from ..backends.qaoa_backend import (
 
 def check_compiled(func):
     def wrapper(self, *args, **kwargs):
-        result = func(self, *args, **kwargs)
-        if self.compiled:
-            raise ValueError(
-                "Cannot change properties of the object after compilation."
-            )
-        return result
+        pass
 
     return wrapper
 
@@ -154,33 +149,7 @@ class Workflow(ABC):
         ----------
         TODO : document the parameters
         """
-        if project_id is not None:
-            if not is_valid_uuid(project_id):
-                raise ValueError(
-                    "The project_id is not a valid uuid, example of a valid uuid: 8353185c-b175-4eda-9628-b4e58cb0e41b"
-                )
-
-        if not is_valid_uuid(project_id):
-            raise ValueError(
-                "The project_id is not a valid uuid, example of a valid uuid: 8353185c-b175-4eda-9628-b4e58cb0e41b"
-            )
-
-        if experiment_id is not None:
-            if not is_valid_uuid(experiment_id):
-                raise ValueError(
-                    "The experiment_id is not a valid uuid, \
-                        example of a valid uuid: 8353185c-b175-4eda-9628-b4e58cb0e41b"
-                )
-            else:
-                self.header["experiment_id"] = experiment_id
-
-        self.header["project_id"] = project_id
-        self.header["description"] = description
-        self.header["run_by"] = run_by
-        self.header["provider"] = provider
-        self.header["target"] = target
-        self.header["cloud"] = cloud
-        self.header["client"] = client
+        pass
 
     def set_exp_tags(self, tags: dict):
         """
@@ -198,8 +167,7 @@ class Workflow(ABC):
             Dictionary containing the tags to be added to the experiment.
             If the tag already exists, it will be overwritten.
         """
-
-        self.exp_tags = {**self.exp_tags, **tags}
+        pass
 
     @check_compiled
     def set_device(self, device: DeviceBase):
@@ -214,7 +182,7 @@ class Workflow(ABC):
             The name of the device to be used, for local simulators please refer to `q.local_simulators`.
             For cloud providers please refer to the provider's naming conventions
         """
-        self.device = device
+        pass
 
     @check_compiled
     def set_backend_properties(self, **kwargs):
@@ -253,17 +221,7 @@ class Workflow(ABC):
             disable_qubit_rewiring: `bool`
                 Disable automatic qubit rewiring on AWS braket backend
         """
-
-        for key, value in kwargs.items():
-            if hasattr(self.backend_properties, key):
-                pass  # setattr(self.backend_properties, key, value)
-            else:
-                raise ValueError(
-                    f"Specified argument `{value}` for `{key}` in set_backend_properties is not supported"
-                )
-
-        self.backend_properties = BackendProperties(**kwargs)
-        return None
+        pass
 
     @check_compiled
     def set_error_mitigation_properties(self, **kwargs):
@@ -294,34 +252,7 @@ class Workflow(ABC):
                 Used in "mitiq_zne". The number of optimization steps. At least 3 are necessary.
                 Only used for factory = "AdaExp".
         """
-
-        # validate a supported error mitigation technique
-        if kwargs["error_mitigation_technique"].lower() in self.available_error_mitigation_techniques:
-            pass
-        else:
-            raise ValueError(
-                    f"Specified error mitigation technique is not supported"
-                )
-
-        # get the ErrorMitigationProperty structure to validate
-        error_mitigation_technique = kwargs["error_mitigation_technique"].lower()
-        if error_mitigation_technique == 'mitiq_zne':
-            error_mitigation_properties = MitiqZNEProperties
-        elif error_mitigation_technique == 'spam_twirling':
-            error_mitigation_properties = SpamProperties
-        self.error_mitigation_properties = error_mitigation_properties()
-        # validate ErrorMitigationProperty structure
-        for key, value in kwargs.items():
-            if hasattr(self.error_mitigation_properties, key):
-                pass  # setattr(self.error_mitigation, key, value)
-            else:
-                raise ValueError(
-                    f"Specified argument `{value}` for `{key}` in set_error_mitigation_properties is not supported"
-                )
-            
-        self.error_mitigation_properties = error_mitigation_properties(**kwargs)  
-
-        return None
+        pass
 
     @check_compiled
     def set_classical_optimizer(self, **kwargs):
@@ -376,16 +307,7 @@ class Workflow(ABC):
                 If True, the intermediate parameters of the optimization and job ids,
                 if available, are saved throughout the run. This is set to False by default.
         """
-        for key, value in kwargs.items():
-            if hasattr(self.classical_optimizer, key):
-                pass  # setattr(self.classical_optimizer, key, value)
-            else:
-                raise ValueError(
-                    "Specified argument is not supported by the Classical Optimizer"
-                )
-
-        self.classical_optimizer = ClassicalOptimizer(**kwargs)
-        return None
+        pass
 
     def compile(self, problem: QUBO):
         """
@@ -399,23 +321,7 @@ class Workflow(ABC):
         problem: QUBO
             The problem to be optimized. Must be in QUBO form.
         """
-
-        # check and set problem
-        assert isinstance(problem, QUBO), "The problem must be converted into QUBO form"
-        self.problem = problem
-
-        if hasattr(self.device, "n_qubits"):
-            if self.device.n_qubits < self.problem.n:
-                raise Exception(
-                    f"The number of qubits {self.problem.n} is more than the number of qubits available on the device."
-                    f"{self.device.name} features f{self.device.n_qubits} qubits"
-                )
-
-        # the atomic id is generated every time that it is compiled
-        self.header["atomic_id"] = generate_uuid()
-
-        # header is updated with the qubit number of the problem
-        self.set_exp_tags({"qubit_number": self.problem.n})
+        pass
 
     def optimize():
         raise NotImplementedError
@@ -440,69 +346,7 @@ class Workflow(ABC):
             If False, intermediate measurements are not included in the dump.
             Default is True.
         """
-
-        # create the final data dictionary
-        data = {}
-        data["exp_tags"] = self.exp_tags.copy()
-        data["input_problem"] = dict(self.problem) if self.problem is not None else None
-        data["input_parameters"] = {
-            "device": {
-                "device_location": self.device.device_location,
-                "device_name": self.device.device_name,
-            },
-            "backend_properties": dict(self.backend_properties),
-            "classical_optimizer": dict(self.classical_optimizer),
-        }
-        # change the parameters that aren't serializable to strings
-        for item in ["noise_model", "append_state", "prepend_state"]:
-            if data["input_parameters"]["backend_properties"][item] is not None:
-                data["input_parameters"]["backend_properties"][item] = str(
-                    data["input_parameters"]["backend_properties"][item]
-                )
-
-        data["result"] = (
-            self.result.asdict(False, complex_to_string, intermediate_measurements)
-            if self.result not in [None, {}]
-            else None
-        )
-
-        # create the final header dictionary
-        header = self.header.copy()
-        header["metadata"] = {
-            **self.exp_tags.copy(),
-            **(
-                {
-                    "problem_type": data["input_problem"]["problem_instance"][
-                        "problem_type"
-                    ]
-                }
-                if data["input_problem"] is not None
-                else {}
-            ),
-            **(
-                data["input_problem"]["metadata"].copy()
-                if data["input_problem"] is not None
-                else {}
-            ),
-            **{"n_shots": data["input_parameters"]["backend_properties"]["n_shots"]},
-            **{
-                prepend + key: data["input_parameters"]["classical_optimizer"][key]
-                for prepend, key in zip(
-                    ["optimizer_", "", ""], ["method", "jac", "hess"]
-                )
-                if not data["input_parameters"]["classical_optimizer"][key] is None
-            },
-        }
-
-        # we return a dictionary (serializable_dict) that will have two keys: header and data
-        serializable_dict = {
-            # header is a dictionary containing all the data that can identify the experiment
-            "header": header,
-            # data is a dictionary containing all the input and output data of the experiment (also the experiment tags)
-            "data": data,
-        }
-
-        return serializable_dict
+        pass
 
     def asdict(self, exclude_keys: List[str] = [], options: dict = {}):
         """
@@ -525,15 +369,7 @@ class Workflow(ABC):
         -------
         dict
         """
-
-        options = {**{"complex_to_string": False}, **options}
-
-        if exclude_keys == []:
-            return self._serializable_dict(**options)
-        else:
-            return delete_keys_from_dict(
-                obj=self._serializable_dict(**options), keys_to_delete=exclude_keys
-            )
+        pass
 
     def dumps(self, indent: int = 2, exclude_keys: List[str] = [], options: dict = {}):
         """
@@ -557,18 +393,7 @@ class Workflow(ABC):
         -------
         str
         """
-
-        options = {**options, **{"complex_to_string": True}}
-
-        if exclude_keys == []:
-            return json.dumps(self._serializable_dict(**options), indent=indent)
-        else:
-            return json.dumps(
-                delete_keys_from_dict(
-                    obj=self._serializable_dict(**options), keys_to_delete=exclude_keys
-                ),
-                indent=indent,
-            )
+        pass
 
     def dump(
         self,
@@ -614,89 +439,7 @@ class Workflow(ABC):
             If True, includes the intermediate measurements in the results.
             If False, only the final measurements are included.
         """
-
-        options = {**options, **{"complex_to_string": True}}
-
-        project_id = (
-            self.header["project_id"]
-            if not self.header["project_id"] is None
-            else "None"
-        )
-
-        # get the full name
-        if prepend_id is False and file_name == "":
-            raise ValueError(
-                "dump method missing argument: 'file_name'. Otherwise 'prepend_id' must be specified as True."
-            )
-        elif prepend_id is False:
-            file = file_path + file_name
-        elif file_name == "":
-            file = (
-                file_path
-                + project_id
-                + "--"
-                + self.header["experiment_id"]
-                + "--"
-                + self.header["atomic_id"]
-            )
-        else:
-            file = (
-                file_path
-                + project_id
-                + "--"
-                + self.header["experiment_id"]
-                + "--"
-                + self.header["atomic_id"]
-                + "--"
-                + file_name
-            )
-
-        # adding .json extension if not present and adding .gz extension if compresslevel is not 0 and not present
-        file = file + ".json" if ".json" != file[-5:] else file
-        if compresslevel != 0:
-            file = file + ".gz" if ".gz" != file[-3:] else file
-
-        # checking if the file already exists, and raising an error if it does and overwrite is False
-        if overwrite is False and exists(file):
-            raise FileExistsError(
-                f"The file {file} already exists. Please change the name of the file or set overwrite=True."
-            )
-
-        # saving the file
-        if compresslevel == 0:  # if compresslevel is 0, save as json file
-            with open(file, "w") as f:
-                if exclude_keys == []:
-                    json.dump(self._serializable_dict(**options), f, indent=indent)
-                else:
-                    json.dump(
-                        delete_keys_from_dict(
-                            obj=self._serializable_dict(**options),
-                            keys_to_delete=exclude_keys,
-                        ),
-                        f,
-                        indent=indent,
-                    )
-        else:  # if compresslevel is not 0, save as .gz file (which should be decompressed before use)
-            with gzip.open(file, "w", compresslevel=compresslevel) as f:
-                f.write(
-                    self.dumps(
-                        indent=indent, exclude_keys=exclude_keys, options=options
-                    ).encode("utf-8")
-                )
-
-        # print the file path and name
-        if file_path == "":
-            print(
-                'Results saved as "{}" in the current directory.'.format(
-                    file[len(file_path) :]
-                )
-            )
-        else:
-            print(
-                'Results saved as "{}" in the folder "{}".'.format(
-                    file[len(file_path) :], file_path
-                )
-            )
+        pass
 
     @classmethod
     def from_dict(cls, dictionary: dict):

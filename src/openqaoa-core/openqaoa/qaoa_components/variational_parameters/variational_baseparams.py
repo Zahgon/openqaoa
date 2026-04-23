@@ -141,28 +141,7 @@ class QAOAVariationalBaseParams(ABC):
             the output of ``self.asdict()``.
 
         """
-
-        assert isinstance(new_values, dict), f"Expected dict, got {type(new_values)}"
-
-        for key, value in new_values.items():
-            if key not in self.asdict().keys():
-                raise KeyError(
-                    f"'{key}' not in {self.__class__.__name__}, expected keys: {list(self.asdict().keys())}"
-                )
-            else:
-                if getattr(self, key).shape != np.array(value).shape:
-                    raise ValueError(
-                        f"Shape of '{key}' does not match. Expected shape {getattr(self, key).shape}, got {np.array(value).shape}."
-                    )
-
-        raw_params = []
-        for key, value in self.asdict().items():
-            if key in new_values.keys():
-                raw_params += list(np.array(new_values[key]).flatten())
-            else:
-                raw_params += list(np.array(value).flatten())
-
-        self.update_from_raw(raw_params)
+        pass
 
     def asdict(self) -> dict:
         """
@@ -175,7 +154,7 @@ class QAOAVariationalBaseParams(ABC):
             expected input of ``self.update_from_dict``.
 
         """
-        return {k[2:]: v for k, v in self.__dict__.items() if k[0:2] == "__"}
+        pass
 
     @classmethod
     def linear_ramp_from_hamiltonian(
@@ -275,15 +254,7 @@ class QAOAVariationalBaseParams(ABC):
             and the same for ``z_rotation_angles`` and ``zz_rotation_angles``
 
         """
-        raw_data = np.concatenate(
-            (
-                self.mixer_1q_angles.flatten(),
-                self.mixer_2q_angles.flatten(),
-                self.cost_1q_angles.flatten(),
-                self.cost_1q_angles.flatten(),
-            )
-        )
-        return raw_data
+        pass
 
     def plot(self, ax=None, **kwargs):
         """

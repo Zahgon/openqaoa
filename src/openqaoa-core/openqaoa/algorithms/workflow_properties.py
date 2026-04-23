@@ -55,7 +55,7 @@ class WorkflowProperties:
             yield (key[1:] if key.startswith("_") else key, value)
 
     def asdict(self):
-        return convert2serialize(dict(self))
+        pass
 
 
 class CircuitProperties(WorkflowProperties):
@@ -108,63 +108,43 @@ class CircuitProperties(WorkflowProperties):
 
     @property
     def param_type(self):
-        return self._param_type
+        pass
 
     @param_type.setter
     def param_type(self, value):
-        if value not in ALLOWED_PARAM_TYPES:
-            raise ValueError(
-                f"param_type {value} is not recognised. Please use {ALLOWED_PARAM_TYPES}"
-            )
-        self._param_type = value
+        pass
 
     @property
     def init_type(self):
-        return self._init_type
+        pass
 
     @init_type.setter
     def init_type(self, value):
-        if value not in ALLOWED_INIT_TYPES:
-            raise ValueError(
-                f"init_type {value} is not recognised. Please use {ALLOWED_INIT_TYPES}"
-            )
-        self._init_type = value
+        pass
 
     @property
     def mixer_hamiltonian(self):
-        return self._mixer_hamiltonian
+        pass
 
     @mixer_hamiltonian.setter
     def mixer_hamiltonian(self, value):
-        if value not in ALLOWED_MIXERS:
-            raise ValueError(
-                f"mixer_hamiltonian {value} is not recognised. Please use {ALLOWED_MIXERS}"
-            )
-        self._mixer_hamiltonian = value
+        pass
 
     @property
     def p(self):
-        return self._p
+        pass
 
     @p.setter
     def p(self, value):
-        if value <= 0:
-            raise ValueError(
-                f"Number of layers `p` cannot be smaller or equal to zero. Value {value} was provided"
-            )
-        self._p = value
+        pass
 
     @property
     def annealing_time(self):
-        return self._annealing_time
+        pass
 
     @annealing_time.setter
     def annealing_time(self, value):
-        if value <= 0:
-            raise ValueError(
-                f"The annealing time `annealing_time` cannot be smaller or equal to zero. Value {value} was provided"
-            )
-        self._annealing_time = value
+        pass
 
     # @property
     # def mixer_qubit_connectivity(self):

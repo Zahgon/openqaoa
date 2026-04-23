@@ -110,21 +110,11 @@ class QUBO(object):
 
     @property
     def n(self):
-        return self._n
+        pass
 
     @n.setter
     def n(self, input_n):
-        if not isinstance(input_n, int):
-            raise TypeError(
-                f"The input parameter, n, has to be of type int it is currently {type(input_n)}"
-            )
-
-        if input_n <= 0:
-            raise TypeError(
-                "The input parameter, n, must be a positive integer greater than 0"
-            )
-
-        self._n = input_n
+        pass
 
     def set_metadata(self, metadata: dict = {}):
         """
@@ -136,10 +126,7 @@ class QUBO(object):
             The metadata of the problem. All keys and values will
             be stored in the metadata dictionary.
         """
-
-        # update the metadata (it will be checked if it is json
-        # serializable in the __setattr__ method)
-        self.metadata = {**self.metadata, **metadata}
+        pass
 
     def asdict(self, exclude_keys: List[str] = []):
         """
@@ -154,13 +141,7 @@ class QUBO(object):
         -------
             A dictionary containing the serialization of the class.
         """
-
-        if exclude_keys == []:
-            return convert2serialize(dict(self))
-        else:
-            return delete_keys_from_dict(
-                obj=convert2serialize(dict(self)), keys_to_delete=exclude_keys
-            )
+        pass
 
     @staticmethod
     def from_dict(dict: dict, clean_terms_and_weights=False):
@@ -205,98 +186,20 @@ class QUBO(object):
     @staticmethod
     def clean_terms_and_weights(terms, weights):
         """Goes through the terms and weights and group them when possible"""
-        # List to record the terms as sets
-        unique_terms = []
-
-        # Will record the weight for the unique terms (note that since Sets are
-        # unhashable in Python, we use a dict with integers for the keys, that
-        # are mapped with the corresponding indices of terms from unique_terms)
-        new_weights_for_terms = defaultdict(float)
-
-        # We do one pass over terms and weights
-        for term, weight in zip(terms, weights):
-            # Convert the term to a set
-            term_set = set(term)
-
-            # If this term is not yet recorded, we add it to the list of unique
-            # terms and we use that it is the last element to find its index
-            if term_set not in unique_terms:
-                unique_terms.append(term_set)
-                term_index = len(unique_terms) - 1
-
-            # Else if the term is alreaddy recorded, we just need to retrieve
-            # its index in the unique_terms list
-            else:
-                term_index = unique_terms.index(term_set)
-
-            # Update the weight in the dictionary using the retrieved index
-            new_weights_for_terms[term_index] += weight
-
-        # Return terms and weights, making sure to convert the terms back to lists
-        return (
-            [list(term) for term in unique_terms],
-            list(new_weights_for_terms.values()),
-        )
+        pass
 
     @staticmethod
     def random_instance(n, density=0.5, format_m="coo", max_abs_value=100, **kwargs):
-        seed = kwargs.get("seed", None)
-
-        # Generate a random matrix (elements in [0, 1]) of type sparse
-        random_matrix = scipy.sparse.rand(
-            n, n, density=density, format=format_m, random_state=seed
-        )
-
-        # Retrieve the indices of non-zero elements of the matrix as list of tuples
-        terms = np.transpose(random_matrix.nonzero())
-
-        # Get the matrix entries in a list, but scale the elements and
-        # make them centered at 0 by subtracting 0.5
-        weights = max_abs_value * (random_matrix.data - 0.5)
-
-        # Return the terms and weights, taking care of converting to the correct types
-        return QUBO(n, [list(map(int, i)) for i in terms], [float(i) for i in weights])
+        pass
 
     @staticmethod
     def convert_qubo_to_ising(n, qubo_terms, qubo_weights):
         """Convert QUBO terms and weights to their Ising equivalent"""
-        ising_terms, ising_weights = [], []
-        constant_term = 0
-        linear_terms = np.zeros(n)
-
-        # Process the given terms and weights
-        for term, weight in zip(qubo_terms, qubo_weights):
-            if len(term) == 2:
-                u, v = term
-
-                if u != v:
-                    ising_terms.append([u, v])
-                    ising_weights.append(weight / 4)
-                else:
-                    constant_term += weight / 4
-
-                linear_terms[term[0]] -= weight / 4
-                linear_terms[term[1]] -= weight / 4
-                constant_term += weight / 4
-            elif len(term) == 1:
-                linear_terms[term[0]] -= weight / 2
-                constant_term += weight / 2
-            else:
-                constant_term += weight
-
-        for variable, linear_term in enumerate(linear_terms):
-            ising_terms.append([variable])
-            ising_weights.append(linear_term)
-
-        ising_terms.append([])
-        ising_weights.append(constant_term)
-        return ising_terms, ising_weights
+        pass
 
     @property
     def hamiltonian(self):
         """
         Returns the Hamiltonian of the problem.
         """
-        return Hamiltonian.classical_hamiltonian(
-            self.terms, self.weights, self.constant
-        )
+        pass

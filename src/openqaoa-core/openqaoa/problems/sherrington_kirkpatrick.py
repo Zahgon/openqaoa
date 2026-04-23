@@ -32,18 +32,11 @@ class SK(Problem):
 
     @property
     def G(self):
-        return self._G
+        pass
 
     @G.setter
     def G(self, input_networkx_graph):
-        if not isinstance(input_networkx_graph, nx.Graph):
-            raise TypeError("Input problem graph must be a networkx Graph.")
-
-        # Relabel nodes to integers starting from 0
-        mapping = dict(
-            zip(input_networkx_graph, range(input_networkx_graph.number_of_nodes()))
-        )
-        self._G = nx.relabel_nodes(input_networkx_graph, mapping)
+        pass
 
     @staticmethod
     def random_instance(**kwargs):
@@ -67,38 +60,11 @@ class SK(Problem):
         -------
             A random instance of the SK problem.
         """
-        n_nodes = kwargs.get("n_nodes")
-        mu = kwargs.get("mu", 0)
-        sigma = kwargs.get("sigma", 1)
-        seed = kwargs.get("seed", None)
-        rng = np.random.default_rng(seed)
-
-        G = nx.Graph()
-        G.add_weighted_edges_from(
-            [
-                [i, j, round(rng.normal(mu, sigma), 3)]
-                for i in range(n_nodes)
-                for j in range(i + 1, n_nodes)
-            ]
-        )
-
-        return SK(G)
+        pass
 
     @property
     def docplex_model(self):
-        mdl = Model("SK_Problem")
-        num_spins = self.G.number_of_nodes()
-
-        x = {i: mdl.binary_var(name=f"x_{i}") for i in range(num_spins)}
-
-        energy = -1 * mdl.sum(
-            (2 * x[i] - 1) * (2 * x[j] - 1) * self.G[i][j]["weight"]
-            for i, j in self.G.edges()
-        )
-
-        mdl.minimize(energy)
-
-        return mdl
+        pass
 
     @property
     def qubo(self):
@@ -109,15 +75,7 @@ class SK(Problem):
         -------
             The QUBO encoding of this problem.
         """
-        cplex_model = self.docplex_model
-        qubo_docplex = FromDocplex2IsingModel(cplex_model).ising_model
-
-        return QUBO(
-            self.G.number_of_nodes(),
-            qubo_docplex.terms + [[]],
-            qubo_docplex.weights + [qubo_docplex.constant],
-            self.problem_instance,
-        )
+        pass
 
     def classical_solution(self, string: bool = False):
         """
@@ -128,21 +86,7 @@ class SK(Problem):
         solution : dict
             A dictionary containing the solution found with spin values.
         """
-        model = self.docplex_model
-        model.solve()
-        status = model.solve_details.status
-        if status != "integer optimal solution":
-            print(status)
-        if string:
-            return "".join(
-                str(round(model.solution.get_value(var)))
-                for var in model.iter_binary_vars()
-            )
-        else:
-            return {
-                var.name: model.solution.get_value(var)
-                for var in model.iter_binary_vars()
-            }
+        pass
 
     def plot_solution(self, solution: Union[str, dict], ax=None):
         """
@@ -162,30 +106,4 @@ class SK(Problem):
         ax : matplotlib.pyplot.Axes()
             The axis of the graph visualization.
         """
-        colors = ["#5EB1EB", "#F29D55"]
-        if isinstance(solution, str):
-            sol = {}
-            for n, var in enumerate(self.docplex_model.iter_binary_vars()):
-                sol[var.name] = int(solution[n])
-            solution = sol
-        if ax is None:
-            fig, ax = plt.subplots()
-
-        pos = nx.circular_layout(self.G)
-        nx.draw(
-            self.G,
-            pos=pos,
-            edgecolors="black",
-            node_color=[colors[round(solution[spin])] for spin in solution],
-            labels={n: n for n in range(len(solution))},
-            ax=ax,
-            edge_color="#0B2340",
-        )
-        edge_labels = nx.get_edge_attributes(self.G, "weight")
-
-        nx.draw_networkx_edge_labels(self.G, pos=pos, edge_labels=edge_labels, ax=ax)
-        ax.set_title("SK Problem Solution")
-        ax.plot([], [], color=colors[0], label=r"$S_{-1}$", marker="o", linewidth=0)
-        ax.plot([], [], color=colors[1], label=r"$S_{+1}$", marker="o", linewidth=0)
-        ax.legend()
-        return fig, ax
+        pass

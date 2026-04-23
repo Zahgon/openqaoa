@@ -198,32 +198,7 @@ class QAOABaseBackend(VQABaseBackend):
         angles_list: `List[float]`
             The list of angles in the order of gates in the `GateMap` list
         """
-        angle_list = []
-
-        for each_gate in input_gate_list:
-            gate_label_layer = each_gate.gate_label.layer
-            gate_label_seq = each_gate.gate_label.sequence
-
-            if each_gate.gate_label.n_qubits == 2:
-                if each_gate.gate_label.type.value == "MIXER":
-                    angle_list.append(
-                        params.mixer_2q_angles[gate_label_layer, gate_label_seq]
-                    )
-                elif each_gate.gate_label.type.value == "COST":
-                    angle_list.append(
-                        params.cost_2q_angles[gate_label_layer, gate_label_seq]
-                    )
-            elif each_gate.gate_label.n_qubits == 1:
-                if each_gate.gate_label.type.value == "MIXER":
-                    angle_list.append(
-                        params.mixer_1q_angles[gate_label_layer, gate_label_seq]
-                    )
-                elif each_gate.gate_label.type.value == "COST":
-                    angle_list.append(
-                        params.cost_1q_angles[gate_label_layer, gate_label_seq]
-                    )
-
-        return angle_list
+        pass
 
     @abstractmethod
     def qaoa_circuit(self, params: QAOAVariationalBaseParams) -> QuantumCircuitBase:
@@ -306,19 +281,7 @@ class QAOABaseBackend(VQABaseBackend):
             expectation value and its uncertainty of cost operator wrt
             to quantum state produced by QAOA circuit.
         """
-        counts = self.get_counts(params, n_shots)
-        cost = cost_function(
-            counts, self.qaoa_descriptor.cost_hamiltonian, self.cvar_alpha
-        )
-        cost_sq = cost_function(
-            counts,
-            self.qaoa_descriptor.cost_hamiltonian.hamiltonian_squared,
-            self.cvar_alpha,
-        )
-
-        uncertainty = np.sqrt(cost_sq - cost**2)
-
-        return (cost, uncertainty)
+        pass
 
     @abstractmethod
     def reset_circuit(self):
@@ -340,39 +303,7 @@ class QAOABaseBackend(VQABaseBackend):
             - The minimum energy eigenvector as a binary array
               configuration: qubit-0 as the first element in the sequence
         """
-        register = self.qaoa_descriptor.qureg
-        terms = self.cost_hamiltonian.terms
-        coeffs = self.cost_hamiltonian.coeffs
-        constant_energy = self.cost_hamiltonian.constant
-
-        diag = np.zeros((2 ** len(register)))
-        for i, term in enumerate(terms):
-            out = np.real(coeffs[i])
-            for qubit in register:
-                if qubit in term.qubit_indices:
-                    out = np.kron([1, -1], out)
-                else:
-                    out = np.kron([1, 1], out)
-            diag += out
-
-        # add the constant energy contribution
-        diag += constant_energy
-
-        # index = np.argmin(diag)
-        energy = np.min(diag)
-        indices = []
-        for idx in range(len(diag)):
-            if diag[idx] == energy:
-                indices.append(idx)
-
-        config_strings = [
-            np.binary_repr(index, len(register))[::-1] for index in indices
-        ]
-        configs = [
-            np.array([int(x) for x in config_str]) for config_str in config_strings
-        ]
-
-        return energy, configs
+        pass
 
     def bitstring_energy(self, bitstring: Union[List[int], str]) -> float:
         """
@@ -477,9 +408,7 @@ class QAOABaseBackendStatevector(QAOABaseBackend):
         Dict[str, float]:
             A dictionary of all basis states and their corresponding probabilities.
         """
-
-        wf = self.wavefunction(params)
-        return qaoa_probabilities(wf)
+        pass
 
     def get_counts(self, params: QAOAVariationalBaseParams, n_shots: int) -> Dict:
         """

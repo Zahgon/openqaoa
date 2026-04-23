@@ -32,4 +32,4 @@ class RotationAngle(object):
 
     @property
     def rotation_angle(self) -> Union[int, float]:
-        return self._angle(self.value)
+        pass

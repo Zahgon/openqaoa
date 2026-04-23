@@ -150,47 +150,7 @@ def quick_create_mixer_for_topology(
         If no coefficients were on initialisation provided,
         a default of 1.0 is used for all gatemap objects.
     """
-
-    # Set of topologies supported by default
-    connectivity_topology_dict = {
-        "full": list(itertools.combinations(range(n_qubits), 2)),
-        "chain": [(i, i + 1) for i in range(n_qubits - 1)],
-        "star": [(0, i + 1) for i in range(n_qubits - 1)],
-    }
-
-    # Check if input connectivity is a default value
-    if isinstance(qubit_connectivity, str):
-        try:
-            # Define qubit connectivity from default value
-            qubit_connectivity = connectivity_topology_dict[qubit_connectivity]
-        except KeyError:
-            raise ValueError(
-                f"Please choose connection topology from {list(connectivity_topology_dict.keys())}"
-            )
-
-    # Define connectivty according to user input
-    else:
-        # Extract indices from connectivity
-        indices = set([qubit for term in qubit_connectivity for qubit in term])
-
-        # Ensure all indices are defined within the range of number of qubits
-        assert (
-            max(indices) <= n_qubits - 1
-        ), "Qubit index in connectivity list is out of range"
-        assert min(indices) >= 0, "Qubit index should be a positive integer"
-
-    # If no coefficients provided, set all to the number of terms
-    coeffs = [1.0] * len(qubit_connectivity) if coeffs is None else coeffs
-
-    # Initialize list of terms
-    gatemaps = []
-
-    # Generate terms in the 2Q mixer
-    for pair in qubit_connectivity:
-        i, j = pair
-        gatemaps.append(input_gatemap(i, j))
-
-    return gatemaps, coeffs
+    pass
 
 
 def get_mixer_hamiltonian(
@@ -249,11 +209,7 @@ def round_value(function):
     PRECISION = 12
 
     def wrapper(*args, **kwargs):
-        values = function(*args, **kwargs)
-        if isinstance(values, dict):
-            return {k: round(v, PRECISION) for k, v in values.items()}
-        else:
-            return np.round(values, PRECISION)
+        pass
 
     return wrapper
 
@@ -286,27 +242,7 @@ def graph_from_hamiltonian(hamiltonian: Hamiltonian) -> nx.Graph:
 
 
     """
-    # Define graph
-    G = nx.Graph()
-
-    # Add nodes for each qubit in the register
-    for qubit in hamiltonian.qureg:
-        G.add_node(qubit, weight=0)
-
-    # Add each term to the graph as an attribute
-    for term, weight in zip(hamiltonian.terms, hamiltonian.coeffs):
-        # Extract indices from Pauli term
-        term_tuple = term.qubit_indices
-
-        # If term is linear add as a node with a weight attribute
-        if len(term) == 1:
-            G.add_node(term_tuple[0], weight=weight)
-
-        # If term is quadratic add as an edge with a weight attribute
-        elif len(term) == 2:
-            G.add_edge(term_tuple[0], term_tuple[1], weight=weight)
-
-    return G
+    pass
 
 
 def hamiltonian_from_graph(G: nx.Graph) -> Hamiltonian:
@@ -324,31 +260,7 @@ def hamiltonian_from_graph(G: nx.Graph) -> Hamiltonian:
     hamiltonian: `Hamiltonian`
         The Hamiltonian object constructed from the specified graph.
     """
-    # Node bias terms
-    nodes_info = dict(G.nodes(data="weight"))
-    singlet_terms = [
-        (node,) for node, weight in nodes_info.items() if weight is not None
-    ]
-    singlet_coeffs = [coeff for coeff in nodes_info.values() if coeff is not None]
-
-    # Edge terms
-    pair_terms, pair_coeffs = [], []
-    for u, v, edge_weight in G.edges(data="weight"):
-        pair_terms.append((u, v))
-        # We expect the edge weight to be given in the attribute called
-        # "weight". If it is None, assume a weight of 1.0
-        pair_coeffs.append(edge_weight if edge_weight else 1)
-
-    # Collect all terms and coefficients
-    terms = singlet_terms + pair_terms
-    coeffs = singlet_coeffs + pair_coeffs
-
-    # Define Hamiltonian
-    hamiltonian = Hamiltonian.classical_hamiltonian(
-        terms=terms, coeffs=coeffs, constant=0
-    )
-
-    return hamiltonian
+    pass
 
 
 def random_k_regular_graph(
@@ -383,31 +295,7 @@ def random_k_regular_graph(
     nx.Graph: `Networkx Graph`
         A graph with the properties as specified.
     """
-    # Set numpy seed
-    np.random.seed(seed=seed)
-
-    # Create a random regular graph on the nodes
-    G = nx.random_regular_graph(degree, len(nodes), seed)
-
-    # Relabel nodes
-    nx.relabel_nodes(G, {i: n for i, n in enumerate(nodes)})
-
-    # Add edges between nodes
-    for edge in G.edges():
-        # If weighted attribute is False, all weights are set to 1
-        if not weighted:
-            G[edge[0]][edge[1]]["weight"] = 1
-
-        # If weighted attribute is True, weights are assigned as random integers
-        else:
-            G[edge[0]][edge[1]]["weight"] = np.random.rand()
-
-    # If biases attribute is True, add node weights as random integers
-    if biases:
-        for node in G.nodes():
-            G.nodes[node]["weight"] = np.random.rand()
-
-    return G
+    pass
 
 
 def plot_graph(G: nx.Graph, ax=None, colormap="seismic") -> None:
@@ -423,82 +311,7 @@ def plot_graph(G: nx.Graph, ax=None, colormap="seismic") -> None:
     colormap: `str`, optional
         Colormap to use for plotting. Defaults to 'seismic'.
     """
-
-    # Create plot figure
-    if ax is None:
-        fig, ax = plt.subplots(figsize=(10, 6), ncols=1)
-    else:
-        fig = ax.get_figure()
-
-    # Extract all graph attributes
-    biases_and_nodes = nx.get_node_attributes(G, "weight")
-    biases = list(biases_and_nodes.values())
-    edges_and_weights = nx.get_edge_attributes(G, "weight")
-    pos = nx.shell_layout(G)
-
-    # extract minimum and maximum weights for side bar limits
-    weights = list(edges_and_weights.values())
-    # Define color map
-    cmap = plt.get_cmap(colormap)
-
-    if len(set(weights)) > 1:
-        edge_vmin = min(weights)
-        edge_vmax = max(weights)
-
-        # Define normalized color map
-        sm = plt.cm.ScalarMappable(
-            cmap=cmap, norm=plt.Normalize(vmin=edge_vmin, vmax=edge_vmax)
-        )
-        # Add colormap to plot
-        cbar = plt.colorbar(sm, ax=ax, pad=0.08)
-        cbar.ax.set_ylabel("Edge Weights", rotation=270, labelpad=15)
-    else:
-        weights = [1] * len(G.edges())
-        edge_vmin = None
-        edge_vmax = None
-        cmap = None
-
-    # If biases are present define reference values and color map for side bar
-    if len(set(biases)) > 1:
-        cmap = plt.cm.get_cmap(colormap)
-        vmin = min(biases)
-        vmax = max(biases)
-        sm2 = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(vmin=vmin, vmax=vmax))
-        cbar2 = plt.colorbar(sm2, ax=ax, location="left")
-        cbar2.ax.set_ylabel("Single Qubit Biases", rotation=90)
-
-        # Draw graph
-        nx.draw(
-            G,
-            pos,
-            node_size=500,
-            node_color=biases,
-            edge_color=weights,
-            width=2.5,
-            cmap=cmap,
-            edge_cmap=cmap,
-            vmin=vmin,
-            vmax=vmax,
-            edge_vmin=edge_vmin,
-            edge_vmax=edge_vmax,
-            with_labels=True,
-        )
-
-    else:
-        # Draw graph
-        nx.draw(
-            G,
-            pos,
-            node_size=500,
-            edge_color=weights,
-            width=2.5,
-            edge_cmap=cmap,
-            edge_vmin=edge_vmin,
-            edge_vmax=edge_vmax,
-            with_labels=True,
-        )
-
-    return fig, ax
+    pass
 
 
 def random_classical_hamiltonian(
@@ -540,45 +353,7 @@ def random_classical_hamiltonian(
         Randomly selects which qubit pairs will have a coupling term, then assigns them a coupling coefficient.
         In both cases, the random coefficient is drawn from the uniform distribution on the interval [0,1).
     """
-    # Set the random seed
-    np.random.seed(seed=seed)
-
-    # Initialize terms and weights
-    terms = []
-    weights = []
-
-    # If biases attribute is True, add lineat terms
-    if biases:
-        # Choose a random set of qubits to add linear terms
-        n_biases = np.random.randint(len(reg))
-        bias_qubits = np.random.choice(reg, n_biases)
-
-        # Generate coefficients for linear terms
-        bias_coeffs = np.random.rand(n_biases) if weighted else np.ones(n_biases)
-
-        # Store linear terms and coefficients
-        for qubit, coeff in zip(bias_qubits, bias_coeffs):
-            terms.append([qubit])
-            weights.append(coeff)
-
-    # Generate quiadratic terms, scanning all possible combinations
-    for q1, q2 in itertools.combinations(reg, 2):
-        # Choose at random to couple terms
-        are_coupled = np.random.randint(2)
-
-        # If coupled, generate coefficients and store along with term
-        if are_coupled:
-            couple_coeff = np.random.rand() if weighted else 1
-            terms.append([q1, q2])
-            weights.append(couple_coeff)
-
-    # Ensure each term has an associated weight
-    assert len(terms) == len(weights), "Each term should have an associated weight"
-
-    # Define classical Hamiltonian
-    hamiltonian = Hamiltonian.classical_hamiltonian(terms, weights, constant=constant)
-
-    return hamiltonian
+    pass
 
 
 ################################################################################
@@ -710,42 +485,7 @@ def energy_expectation(hamiltonian: Hamiltonian, measurement_counts: dict) -> fl
     energy: `float`
         The energy expectation value for the set of measurement outcomes
     """
-
-    # Starting value for the energy
-    energy = 0
-
-    # Number of measurement shots
-    shots = sum(measurement_counts.values())
-
-    # Compute average energy adding one by one the contribution from each state
-    for state, prob in measurement_counts.items():
-        # Number of ones (spins pointing down) from the specific
-        # configuration for each Hamiltonian term
-        num_ones_list = [
-            sum([int(state[i]) for i in term.qubit_indices])
-            for term in hamiltonian.terms
-        ]
-
-        # Compute configuration energy
-        config_energy = sum(
-            [
-                hamiltonian.coeffs[i]
-                if num_ones % 2 == 0
-                else -1 * hamiltonian.coeffs[i]
-                for i, num_ones in enumerate(num_ones_list)
-            ]
-        )
-
-        # Add contribution to total energy
-        energy += prob * config_energy
-
-    # Normalize with respect to the number of shots
-    energy *= 1 / shots
-
-    # Add constant term in Hamiltonian
-    energy += hamiltonian.constant
-
-    return energy
+    pass
 
 
 def energy_spectrum_hamiltonian(hamiltonian: Hamiltonian) -> np.ndarray:
@@ -764,34 +504,7 @@ def energy_spectrum_hamiltonian(hamiltonian: Hamiltonian) -> np.ndarray:
     energies: `np.ndarray`
         The energy spectra of the given hamiltonian
     """
-    # Extract number of qubits
-    n_qubits = hamiltonian.n_qubits
-
-    # Define qubit register
-    register = range(n_qubits)
-
-    # Intialize energies
-    energies = np.zeros((2 ** len(register)))
-
-    # Obtain spectrum, scanning term by term
-    for i, term in enumerate(hamiltonian.terms):
-        # Extract coefficients
-        out = np.real(hamiltonian.coeffs[i])
-
-        # Compute tensor product
-        for qubit in register:
-            if qubit in term.qubit_indices:
-                out = np.kron([1, -1], out)
-            else:
-                out = np.kron([1, 1], out)
-
-        # Add energy contribution of the term
-        energies += out
-
-    # Add constant term to the spectrum
-    energies = energies + hamiltonian.constant
-
-    return energies
+    pass
 
 
 def plot_energy_spectrum(
@@ -818,47 +531,7 @@ def plot_energy_spectrum(
     cmap: `str`, optional
         Specify the matplotlib colormap to use for plotting. Defaults to 'winter'.
     """
-    # Compute energy spectrum
-    energies = energy_spectrum_hamiltonian(hamiltonian)
-
-    # Extract energy levels and their degeneracy
-    unique_energies, degeneracy = np.unique(energies, return_counts=True)
-
-    # If required extract highest or lowest k energy levels
-    if high_k_states is not None:
-        unique_energies, degeneracy = (
-            unique_energies[-high_k_states:],
-            degeneracy[-high_k_states:],
-        )
-    elif low_k_states is not None:
-        unique_energies, degeneracy = (
-            unique_energies[:low_k_states],
-            degeneracy[:low_k_states],
-        )
-
-    # Define colormap
-    cmap = plt.cm.get_cmap(cmap, len(unique_energies))
-
-    # If no axis provided, define figure
-    if ax is None:
-        fig, ax = plt.subplots(1, 1, figsize=(3, 5))
-    else:
-        fig = ax.get_figure()
-
-    # Plot energy levels
-    for i, energy in enumerate(unique_energies):
-        ax.axhline(energy, label=f"Degeneracy={degeneracy[i]}", color=cmap(i))
-
-    # Set axis attributes and legend
-    ax.set(
-        xticks=[],
-        yticks=unique_energies,
-        ylabel="Energy[a.u.]",
-        title="Hamiltonian Energy spectrum",
-    )
-    ax.legend(loc="center left", fontsize=8)
-
-    return fig, ax
+    pass
 
 
 def low_energy_states(
@@ -888,37 +561,7 @@ def low_energy_states(
         The threshold is calculated as `threshols_per` factors away from the
         ground state of the Hamiltonian.
     """
-    # Asserr threshold is bounded between 0 and 1
-    assert threshold_per >= 0.0, "Threshold percentage should be above 0"
-    assert threshold_per <= 1.0, "Threshold percentage should be below 1"
-
-    # Compute energy spectrum of the Hamiltonian
-    energies = energy_spectrum_hamiltonian(hamiltonian)
-
-    # Extract ground state and highest excited state
-    ground_state_energy = np.min(energies)
-    highest_state_energy = np.max(energies)
-
-    # Compute the low energy threshols
-    low_energy_threshold = ground_state_energy + threshold_per * np.abs(
-        highest_state_energy - ground_state_energy
-    )
-
-    # Initilize inndices for low energy states
-    low_energy_indices = []
-
-    # Obtain indices for energies below the threshold
-    for idx in range(len(energies)):
-        if energies[idx] <= low_energy_threshold:
-            low_energy_indices.append(idx)
-
-    # Extract states from the Hamiltonian spectrum
-    states = [
-        np.binary_repr(index, hamiltonian.n_qubits)[::-1]
-        for index in low_energy_indices
-    ]
-
-    return low_energy_threshold, states
+    pass
 
 
 def low_energy_states_overlap(
@@ -950,23 +593,7 @@ def low_energy_states_overlap(
         from the ground state of the Hamiltonain.
         For `threshold_per=0` the function returns the ground state overlap of the QAOA output.
     """
-    # Extract number of qubits from probability dictionary
-    n_qubits = len(list(prob_dict.keys())[0])
-
-    # Ensure number of qubits matches the number of qubits registered in the Hamiltonian
-    assert (
-        n_qubits == hamiltonian.n_qubits
-    ), "Number of qubits in the Hamiltonian does not match the probabilities specified"
-
-    # Extract low energy states
-    _, states = low_energy_states(hamiltonian, threshold_per)
-
-    # Compute overlap
-    total_overlap = sum([prob_dict[state] for state in states]) / sum(
-        list(prob_dict.values())
-    )
-
-    return total_overlap
+    pass
 
 
 def exp_val_single(spin: int, prob_dict: dict):
@@ -1438,22 +1065,7 @@ def ring_of_disagrees(reg: List[int]) -> Hamiltonian:
     .. Important::
         This model is introduced in https://arxiv.org/abs/1411.4028
     """
-
-    # Number of qubits from input register
-    n_qubits = len(reg)
-
-    # Define terms for the ring structure
-    terms = [(reg[i], reg[(i + 1) % n_qubits]) for i in range(n_qubits)]
-
-    # Define coefficients as in original formulation of the model
-    coeffs = [0.5] * len(terms)
-
-    # Constant term as in original formulation of the model
-    constant = -len(terms) * 0.5
-
-    # Define Hamiltonian
-    ring_hamil = Hamiltonian.classical_hamiltonian(terms, coeffs, constant=constant)
-    return ring_hamil
+    pass
 
 
 ################################################################################
@@ -1505,27 +1117,7 @@ def permute_counts_dictionary(
     `dict`
         The permuted counts dictionary with qubits in the original place
     """
-
-    # Create a mapping of original positions to final positions
-    original_qubit_layout = list(range(len(final_qubit_layout)))
-    mapping = {
-        original_qubit_layout[i]: final_qubit_layout[i]
-        for i in range(len(original_qubit_layout))
-    }
-    permuted_counts = {}
-
-    for basis, counts in counts_dictionary.items():
-
-        def permute_string(basis_state: str = basis, mapping: dict = mapping):
-            # Use the mapping to permute the string
-            permuted_string = "".join(
-                [basis_state[mapping[i]] for i in range(len(basis_state))]
-            )
-            return permuted_string
-
-        permuted_counts.update({permuted_string: counts})
-
-    return permuted_counts
+    pass
 
 
 def negate_counts_dictionary(counts_dictionary: dict, s: int) -> dict:
@@ -1739,28 +1331,7 @@ def permute_counts_dictionary(
     `dict`
         The permuted counts dictionary with qubits in the original place
     """
-    counts_dict_nqubits = len(list(counts_dictionary.keys())[0])
-    assert len(permutation_order) == counts_dict_nqubits, (
-        "The number of qubits in the permutation order should be equal"
-        "to the number of qubits in the counts dictionary."
-    )
-
-    # Create a mapping of original positions to final positions
-    # original order always goes from 0 -> n-1
-    original_order = list(range(len(permutation_order)))
-    mapping = {
-        original_order[i]: permutation_order[i] for i in range(len(original_order))
-    }
-    permuted_counts = {}
-
-    for basis_state, counts in counts_dictionary.items():
-        # Use the mapping to permute the string
-        permuted_string = "".join(
-            [basis_state[mapping[i]] for i in range(len(basis_state))]
-        )
-        permuted_counts.update({permuted_string: counts})
-
-    return permuted_counts
+    pass
 
 
 ################################################################################
@@ -1829,19 +1400,7 @@ def dicke_basis(excitations: int, n_qubits: int) -> np.ndarray:
     `np.ndarray`
         Total basis states present in the expected Dicke vector in the computational basis
     """
-    assert (
-        n_qubits >= excitations
-    ), "Excitations cannot be larger than total qubits in system"
-    sub_sys_excitations = np.ones(excitations, dtype=int)
-    sub_sys_ground = np.zeros(n_qubits - excitations, dtype=int)
-
-    total_state = np.concatenate((sub_sys_ground, sub_sys_excitations))
-    total_basis_comp = set(itertools.permutations(total_state))
-    total_basis_comp = np.array(
-        ["".join(str(i) for i in basis_comp) for basis_comp in total_basis_comp]
-    )
-
-    return total_basis_comp
+    pass
 
 
 def dicke_wavefunction(excitations, n_qubits):
@@ -1861,17 +1420,7 @@ def dicke_wavefunction(excitations, n_qubits):
     `np.ndarray`
         The wavefunction vector for a given cumulative Dicke states with $<=k$ excitations
     """
-
-    k_dicke = dicke_basis(excitations, n_qubits)
-    k_dicke_ints = [int(state, 2) for state in k_dicke]
-    wavefunction = np.array(
-        [
-            1.0 + 0.0j if num in k_dicke_ints else 0.0 + 0.0j
-            for num in range(2**n_qubits)
-        ],
-        dtype=complex,
-    ) / np.sqrt(len(k_dicke_ints))
-    return wavefunction
+    pass
 
 
 def k_cumulative_excitations(k: int, n_qubits: int) -> np.ndarray:
@@ -1891,18 +1440,7 @@ def k_cumulative_excitations(k: int, n_qubits: int) -> np.ndarray:
     wavefunction: `np.ndarray`
         The wavefunction vector for a given cumulative Dicke states with $<=k$ excitations
     """
-    cumulative_dicke_bases = np.array(["0" * n_qubits])
-    for exc in range(1, k + 1):
-        cumulative_dicke_bases = np.concatenate(
-            (cumulative_dicke_bases, dicke_basis(exc, n_qubits))
-        )
-
-    wavefn_locs = [int(basis, 2) for basis in cumulative_dicke_bases]
-    wavefunction = np.array(
-        [1 if loc in wavefn_locs else 0 for loc in range(2**n_qubits)], dtype=complex
-    ) / np.sqrt(len(wavefn_locs))
-
-    return wavefunction
+    pass
 
 
 def knapsack_balanced_basis(
@@ -1931,54 +1469,4 @@ def knapsack_balanced_basis(
     -------
     np.ndarray
     """
-    n_decision_qubits = len(decision_register)
-    n_slack_qubits = len(slack_register)
-    n_total_qubits = n_slack_qubits + n_decision_qubits
-
-    def to_bin(number, n_qubits):
-        # not using np.binary_repr because it is deprecated!
-        binary_form = bin(number)[2:].zfill(n_qubits)
-        return binary_form
-
-    decision_config_weights = {
-        to_bin(dec_i, n_decision_qubits): sum(
-            [
-                weight * int(to_bin(dec_i, n_decision_qubits)[i])
-                for i, weight in enumerate(weights_list)
-            ]
-        )
-        for dec_i in range(2**n_decision_qubits)
-    }
-
-    decision_slack_configs = {
-        to_bin(dec_i, n_decision_qubits): (
-            to_bin(
-                weight_capacity
-                - decision_config_weights[to_bin(dec_i, n_decision_qubits)],
-                n_slack_qubits,
-            )
-            if decision_config_weights[to_bin(dec_i, n_decision_qubits)]
-            < weight_capacity
-            else to_bin(0, n_slack_qubits)
-        )
-        for dec_i in range(2**n_decision_qubits)
-    }
-
-    all_configs = []
-    for dec_config, slack_config in decision_slack_configs.items():
-        config = np.empty(n_total_qubits, dtype=str)
-        for i, loc in enumerate(decision_register):
-            config[loc] = dec_config[i]
-        for i, loc in enumerate(slack_register[::-1]):
-            config[loc] = slack_config[i]
-
-        config_str = "".join(i for i in config)
-        all_configs.append(config_str[::-1])
-
-    wavefn_locs = [int(basis, 2) for basis in all_configs]
-    wavefunction = np.array(
-        [1 if loc in wavefn_locs else 0 for loc in range(2**n_total_qubits)],
-        dtype=complex,
-    ) / np.sqrt(len(wavefn_locs))
-
-    return wavefunction
+    pass

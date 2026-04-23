@@ -41,8 +41,7 @@ def asarray(vals, *args, **kwargs):
 
 def asarray_gradmaker(ans, *args, **kwargs):
     """Gradient maker for asarray"""
-    del ans, args, kwargs
-    return lambda g: g
+    pass
 
 
 defvjp(asarray, asarray_gradmaker, argnums=(0,))
@@ -302,15 +301,7 @@ def tensor_to_arraybox(x, *args):
     Raises:
         NonDifferentiableError: if the provided tensor is non-differentiable
     """
-    if isinstance(x, tensor):
-        if x.requires_grad:
-            return ArrayBox(x, *args)
-
-        raise NonDifferentiableError(
-            f"{x} is non-differentiable. Set the requires_grad attribute to True."
-        )
-
-    return ArrayBox(x, *args)
+    pass
 
 
 Box.type_mappings[tensor] = tensor_to_arraybox

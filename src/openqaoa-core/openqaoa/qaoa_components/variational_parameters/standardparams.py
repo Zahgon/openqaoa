@@ -64,27 +64,27 @@ class QAOAVariationalStandardParams(QAOAVariationalBaseParams):
 
     @shapedArray
     def betas(self):
-        return self.p
+        pass
 
     @shapedArray
     def gammas(self):
-        return self.p
+        pass
 
     @property
     def mixer_1q_angles(self):
-        return 2 * np.outer(self.betas, self.mixer_1q_coeffs)
+        pass
 
     @property
     def mixer_2q_angles(self):
-        return 2 * np.outer(self.betas, self.mixer_2q_coeffs)
+        pass
 
     @property
     def cost_1q_angles(self):
-        return 2 * np.outer(self.gammas, self.cost_1q_coeffs)
+        pass
 
     @property
     def cost_2q_angles(self):
-        return 2 * np.outer(self.gammas, self.cost_2q_coeffs)
+        pass
 
     def update_from_raw(self, new_values):
         # overwrite self.betas with new ones
@@ -100,8 +100,7 @@ class QAOAVariationalStandardParams(QAOAVariationalBaseParams):
             )
 
     def raw(self):
-        raw_data = np.concatenate((self.betas, self.gammas))
-        return raw_data
+        pass
 
     @classmethod
     def linear_ramp_from_hamiltonian(
@@ -280,31 +279,31 @@ class QAOAVariationalStandardWithBiasParams(QAOAVariationalBaseParams):
 
     @shapedArray
     def betas(self):
-        return self.p
+        pass
 
     @shapedArray
     def gammas_singles(self):
-        return self.p
+        pass
 
     @shapedArray
     def gammas_pairs(self):
-        return self.p
+        pass
 
     @property
     def mixer_1q_angles(self):
-        return 2 * np.outer(self.betas, self.mixer_1q_coeffs)
+        pass
 
     @property
     def mixer_2q_angles(self):
-        return 2 * np.outer(self.betas, self.mixer_2q_coeffs)
+        pass
 
     @property
     def cost_1q_angles(self):
-        return 2 * np.outer(self.gammas_singles, self.cost_1q_coeffs)
+        pass
 
     @property
     def cost_2q_angles(self):
-        return 2 * np.outer(self.gammas_pairs, self.cost_2q_coeffs)
+        pass
 
     def update_from_raw(self, new_values):
         # overwrite self.betas with new ones
@@ -322,8 +321,7 @@ class QAOAVariationalStandardWithBiasParams(QAOAVariationalBaseParams):
             )
 
     def raw(self):
-        raw_data = np.concatenate((self.betas, self.gammas_singles, self.gammas_pairs))
-        return raw_data
+        pass
 
     @classmethod
     def linear_ramp_from_hamiltonian(

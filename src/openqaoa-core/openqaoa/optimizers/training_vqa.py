@@ -31,22 +31,7 @@ from typing import Any
 
 
 def save_parameter(parameter_name: str, parameter_value: Any):
-    filename = "oq_saved_info_" + parameter_name
-
-    try:
-        opened_csv = pd.read_csv(filename + ".csv")
-    except Exception:
-        opened_csv = pd.DataFrame(columns=[parameter_name])
-
-    if type(parameter_value) not in [str, float, int]:
-        parameter_value = str(parameter_value)
-
-    update_df = pd.DataFrame(data={parameter_name: parameter_value}, index=[0])
-    new_df = pd.concat([opened_csv, update_df], ignore_index=True)
-
-    new_df.to_csv(filename + ".csv", index=False)
-
-    print("Parameter Saving Successful")
+    pass
 
 
 ###
@@ -210,63 +195,7 @@ class OptimizeVQA(ABC):
         :
             Cost Value evaluated on the declared backed or on the Wavefunction Simulator if specified so
         """
-
-        log_dict = {}
-
-        self.variational_params.update_from_raw(deepcopy(x))
-        log_dict.update({"param_log": self.variational_params.raw()})
-
-        if hasattr(self.vqa, "log_with_backend") and callable(
-            getattr(self.vqa, "log_with_backend")
-        ):
-            self.vqa.log_with_backend(
-                metric_name="variational_params",
-                value=self.variational_params,
-                iteration_number=self.log.func_evals.best[0],
-            )
-
-        if self.save_to_csv:
-            save_parameter("param_log", deepcopy(x))
-
-        n_shots_dict = {"n_shots": n_shots} if n_shots else {}
-        callback_cost = self.vqa.expectation(self.variational_params, **n_shots_dict)
-
-        log_dict.update({"cost": callback_cost})
-
-        current_eval = self.log.func_evals.best[0]
-        current_eval += 1
-        log_dict.update({"func_evals": current_eval})
-
-        log_dict.update(
-            {
-                "eval_number": (
-                    current_eval
-                    - self.log.jac_func_evals.best[0]
-                    - self.log.qfim_func_evals.best[0]
-                )
-            }
-        )  # this one will say which evaluation is the optimized one
-
-        log_dict.update({"measurement_outcomes": self.vqa.measurement_outcomes})
-
-        if hasattr(self.vqa, "log_with_backend") and callable(
-            getattr(self.vqa, "log_with_backend")
-        ):
-            self.vqa.log_with_backend(
-                metric_name="measurement_outcomes",
-                value=self.vqa.measurement_outcomes,
-                iteration_number=self.log.func_evals.best[0],
-            )
-
-        if hasattr(self.vqa, "job_id"):
-            log_dict.update({"job_ids": self.vqa.job_id})
-
-            if self.save_to_csv:
-                save_parameter("job_ids", self.vqa.job_id)
-
-        self.log.log_variables(log_dict)
-
-        return callback_cost
+        pass
 
     @abstractmethod
     def optimize(self):
@@ -306,20 +235,7 @@ class OptimizeVQA(ABC):
             Custom name for to save the data; a generic name with the time of
             optimization is used if not specified
         """
-        date_time = datetime.now().strftime("%d.%m.%Y_%H.%M.%S")
-        file_name = f"opt_results_{date_time}" if file_name is None else file_name
-
-        self.qaoa_result = QAOAResult(
-            self.log, self.method, self.vqa.cost_hamiltonian, type(self.vqa)
-        )
-
-        if file_path and os.path.isdir(file_path):
-            print("Saving results locally")
-            pickled_file = open(f"{file_path}/{file_name}.pcl", "wb")
-            pickle.dump(self.qaoa_result, pickled_file)
-            pickled_file.close()
-
-        return  # result_dict
+        pass
 
 
 class ScipyOptimizer(OptimizeVQA):
@@ -369,85 +285,7 @@ class ScipyOptimizer(OptimizeVQA):
         """
         Verify that the specified arguments are valid for the particular optimizer.
         """
-
-        if self.method not in ScipyOptimizer.SCIPY_METHODS:
-            raise ValueError("Specified method not supported by Scipy Minimize")
-
-        jac = optimizer_dict.get("jac", None)
-        hess = optimizer_dict.get("hess", None)
-        jac_options = optimizer_dict.get("jac_options", None)
-        hess_options = optimizer_dict.get("hess_options", None)
-
-        if self.method not in ScipyOptimizer.GRADIENT_FREE and (
-            jac is None or not isinstance(jac, (Callable, str))
-        ):
-            raise ValueError(
-                "Please specify either a string or provide callable"
-                "gradient in order to use gradient based methods"
-            )
-        else:
-            if isinstance(jac, str):
-                self.jac = derivative(
-                    self.vqa_object,
-                    self.variational_params,
-                    self.log,
-                    "gradient",
-                    jac,
-                    jac_options,
-                )
-            else:
-                self.jac = jac
-
-        hess = optimizer_dict.get("hess", None)
-        if hess is not None and not isinstance(hess, (Callable, str)):
-            raise ValueError("Hessian needs to be of type Callable or str")
-        else:
-            if isinstance(hess, str):
-                self.hess = derivative(
-                    self.vqa_object,
-                    self.variational_params,
-                    self.log,
-                    "hessian",
-                    hess,
-                    hess_options,
-                )
-            else:
-                self.hess = hess
-
-        constraints = optimizer_dict.get("constraints", ())
-        if (
-            constraints == ()
-            or isinstance(constraints, LinearConstraint)
-            or isinstance(constraints, NonlinearConstraint)
-        ):
-            self.constraints = constraints
-        else:
-            raise ValueError(
-                f"Constraints for Scipy optimization should be of type {LinearConstraint} or {NonlinearConstraint}"
-            )
-
-        bounds = optimizer_dict.get("bounds", None)
-
-        if bounds is None or isinstance(bounds, Bounds):
-            self.bounds = bounds
-        elif isinstance(bounds, List):
-            lb = np.array(bounds).T[0]
-            ub = np.array(bounds).T[1]
-            self.bounds = Bounds(lb, ub)
-        else:
-            raise ValueError(
-                f"Bounds for Scipy optimization should be of type {Bounds},"
-                "or a list in the form [[ub1, lb1], [ub2, lb2], ...]"
-            )
-
-        self.options = optimizer_dict.get("optimizer_options", {})
-        self.options["maxiter"] = optimizer_dict.get("maxiter", None)
-        if optimizer_dict.get("maxfev") is not None:
-            self.options["maxfev"] = optimizer_dict.get("maxfev", None)
-
-        self.tol = optimizer_dict.get("tol", None)
-
-        return self
+        pass
 
     def __repr__(self):
         """
@@ -469,55 +307,7 @@ class ScipyOptimizer(OptimizeVQA):
         :
             Returns self after the optimization process is completed.
         """
-
-        try:
-            if self.method not in ScipyOptimizer.GRADIENT_FREE:
-                if self.hess == None:
-                    result = minimize(
-                        self.optimize_this,
-                        x0=self.initial_params,
-                        method=self.method,
-                        jac=self.jac,
-                        tol=self.tol,
-                        constraints=self.constraints,
-                        options=self.options,
-                        bounds=self.bounds,
-                    )
-                else:
-                    result = minimize(
-                        self.optimize_this,
-                        x0=self.initial_params,
-                        method=self.method,
-                        jac=self.jac,
-                        hess=self.hess,
-                        tol=self.tol,
-                        constraints=self.constraints,
-                        options=self.options,
-                        bounds=self.bounds,
-                    )
-            else:
-                result = minimize(
-                    self.optimize_this,
-                    x0=self.initial_params,
-                    method=self.method,
-                    tol=self.tol,
-                    constraints=self.constraints,
-                    options=self.options,
-                    bounds=self.bounds,
-                )
-        except ConnectionError as e:
-            print(e, "\n")
-            print(
-                "The optimization has been terminated early. Most likely due to a connection error."
-                "You can retrieve results from the optimization runs that were completed"
-                "through the .result method."
-            )
-        except Exception as e:
-            raise e
-        finally:
-            self.results_dictionary()
-
-        return self
+        pass
 
 
 class CustomScipyGradientOptimizer(OptimizeVQA):
@@ -576,89 +366,7 @@ class CustomScipyGradientOptimizer(OptimizeVQA):
         """
         Verify that the specified arguments are valid for the particular optimizer.
         """
-
-        if self.method not in CustomScipyGradientOptimizer.CUSTOM_GRADIENT_OPTIMIZERS:
-            raise ValueError(
-                f"Please choose from the supported methods: {CustomScipyGradientOptimizer.CUSTOM_GRADIENT_OPTIMIZERS}"
-            )
-
-        jac = optimizer_dict.get("jac", None)
-        hess = optimizer_dict.get("hess", None)
-        jac_options = optimizer_dict.get("jac_options", None)
-        hess_options = optimizer_dict.get("hess_options", None)
-
-        if jac is None or not isinstance(jac, (Callable, str)):
-            raise ValueError(
-                "Please specify either a string or provide callable gradient in order to use gradient based methods"
-            )
-        else:
-            if isinstance(jac, str):
-                if not self.method in ["icans", "cans"]:
-                    self.jac = derivative(
-                        self.vqa_object,
-                        self.variational_params,
-                        self.log,
-                        "gradient",
-                        jac,
-                        jac_options,
-                    )
-                else:
-                    self.jac = None
-                    self.jac_w_variance = derivative(
-                        self.vqa_object,
-                        self.variational_params,
-                        self.log,
-                        "gradient_w_variance",
-                        jac,
-                        jac_options,
-                    )
-
-            else:
-                self.jac = jac
-
-        if hess is not None and not isinstance(hess, (Callable, str)):
-            raise ValueError("Hessian needs to be of type Callable or str")
-        else:
-            if isinstance(hess, str):
-                self.hess = derivative(
-                    self.vqa_object,
-                    self.variational_params,
-                    self.log,
-                    "hessian",
-                    hess,
-                    hess_options,
-                )
-            else:
-                self.hess = hess
-
-        constraints = optimizer_dict.get("constraints", ())
-        if (
-            constraints == ()
-            or isinstance(constraints, LinearConstraint)
-            or isinstance(constraints, NonlinearConstraint)
-        ):
-            self.constraints = constraints
-        else:
-            raise ValueError(
-                f"Constraints for Scipy optimization should be of type {LinearConstraint} or {NonlinearConstraint}"
-            )
-
-        bounds = optimizer_dict.get("bounds", None)
-        if bounds is None or isinstance(bounds, Bounds):
-            self.bounds = bounds
-        else:
-            raise ValueError(
-                f"Bounds for Scipy optimization should be of type {Bounds}"
-            )
-
-        self.options = optimizer_dict.get("optimizer_options", {})
-        self.options["maxiter"] = optimizer_dict.get("maxiter", None)
-        if optimizer_dict.get("maxfev") is not None:
-            self.options["maxfev"] = optimizer_dict.get("maxfev", None)
-
-        self.tol = optimizer_dict.get("tol", None)
-
-        return self
+        pass
 
     def __repr__(self):
         """
@@ -681,65 +389,7 @@ class CustomScipyGradientOptimizer(OptimizeVQA):
             Returns self after the optimization process is completed.
             The optimized result is assigned to the attribute ``opt_result``
         """
-
-        # set the optimizer function to the `method` variable based on the input
-
-        method = CustomScipyGradientOptimizer.CUSTOM_GRADIENT_OPTIMIZERS_MAPPER[
-            self.method
-        ]
-
-        if self.method == "natural_grad_descent":
-            self.options["qfim"] = qfim(
-                self.vqa_object, self.variational_params, self.log
-            )
-        elif self.method == "spsa":
-            print("Warning : SPSA is an experimental feature.")
-        elif self.method in ["cans", "icans"]:
-            self.options["jac_w_variance"] = self.jac_w_variance
-            self.options["coeffs"] = self.vqa_object.cost_hamiltonian.coeffs
-            self.options["n_shots_cost"] = (
-                self.vqa_object.n_shots
-                if not isinstance(self.vqa_object, QAOAvectorizedBackendSimulator)
-                else 0
-            )
-
-        try:
-            if self.hess == None:
-                result = minimize(
-                    self.optimize_this,
-                    x0=self.initial_params,
-                    method=method,
-                    jac=self.jac,
-                    tol=self.tol,
-                    constraints=self.constraints,
-                    options=self.options,
-                    bounds=self.bounds,
-                )
-            else:
-                result = minimize(
-                    self.optimize_this,
-                    x0=self.initial_params,
-                    method=method,
-                    jac=self.jac,
-                    hess=self.hess,
-                    tol=self.tol,
-                    constraints=self.constraints,
-                    options=self.options,
-                    bounds=self.bounds,
-                )
-        except ConnectionError as e:
-            print(e, "\n")
-            print(
-                "The optimization has been terminated early. Most likely due to a connection error."
-                "You can retrieve results from the optimization runs that were completed"
-                "through the .result method."
-            )
-        except Exception as e:
-            raise e
-        finally:
-            self.results_dictionary()
-
-        return self
+        pass
 
 
 class PennyLaneOptimizer(OptimizeVQA):
@@ -789,60 +439,7 @@ class PennyLaneOptimizer(OptimizeVQA):
         """
         Verify that the specified arguments are valid for the particular optimizer.
         """
-
-        if self.method not in PennyLaneOptimizer.PENNYLANE_OPTIMIZERS:
-            raise ValueError(
-                f"Please choose from the supported methods: {PennyLaneOptimizer.PENNYLANE_OPTIMIZERS}"
-            )
-
-        jac = optimizer_dict.get("jac", None)
-        jac_options = optimizer_dict.get("jac_options", None)
-
-        if jac is None or not isinstance(jac, (Callable, str)):
-            raise ValueError(
-                "Please specify either a string or provide callable gradient in order to use gradient based methods"
-            )
-        else:
-            if isinstance(jac, str):
-                self.jac = derivative(
-                    self.vqa_object,
-                    self.variational_params,
-                    self.log,
-                    "gradient",
-                    jac,
-                    jac_options,
-                )
-            else:
-                self.jac = jac
-
-        constraints = optimizer_dict.get("constraints", ())
-        if (
-            constraints == ()
-            or isinstance(constraints, LinearConstraint)
-            or isinstance(constraints, NonlinearConstraint)
-        ):
-            self.constraints = constraints
-        else:
-            raise ValueError(
-                f"Constraints for Scipy optimization should be of type {LinearConstraint} or {NonlinearConstraint}"
-            )
-
-        bounds = optimizer_dict.get("bounds", None)
-        if bounds is None or isinstance(bounds, Bounds):
-            self.bounds = bounds
-        else:
-            raise ValueError(
-                f"Bounds for Scipy optimization should be of type {Bounds}"
-            )
-
-        self.options = optimizer_dict.get("optimizer_options", {})
-        self.options["maxiter"] = optimizer_dict.get("maxiter", None)
-        if optimizer_dict.get("maxfev") is not None:
-            self.options["maxfev"] = optimizer_dict.get("maxfev", None)
-
-        self.tol = optimizer_dict.get("tol", None)
-
-        return self
+        pass
 
     def __repr__(self):
         """
@@ -864,40 +461,4 @@ class PennyLaneOptimizer(OptimizeVQA):
         :
             Returns self after the optimization process is completed. The optimized result is assigned to the attribute ``opt_result``
         """
-
-        # set the optimizer function
-        method = ompl.pennylane_optimizer
-
-        # set the method to be used for the optimization
-        self.options["pennylane_method"] = self.method
-
-        if self.options["pennylane_method"] in [
-            "pennylane_spsa",
-            "pennylane_rotosolve",
-        ]:
-            self.jac = None
-
-        try:
-            result = minimize(
-                self.optimize_this,
-                x0=self.initial_params,
-                method=method,
-                jac=self.jac,
-                tol=self.tol,
-                constraints=self.constraints,
-                options=self.options,
-                bounds=self.bounds,
-            )
-        except ConnectionError as e:
-            print(e, "\n")
-            print(
-                "The optimization has been terminated early. Most likely due to a connection error."
-                "You can retrieve results from the optimization runs that were completed"
-                "through the .result method."
-            )
-        except Exception as e:
-            raise e
-        finally:
-            self.results_dictionary()
-
-        return self
+        pass

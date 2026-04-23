@@ -96,8 +96,7 @@ class BPSP(Problem):
 
     @property
     def problem_instance(self):
-        instance = super().problem_instance  # Get the original problem_instance
-        return self.convert_ndarrays(instance)
+        pass
 
     @staticmethod
     def convert_ndarrays(obj):
@@ -105,16 +104,7 @@ class BPSP(Problem):
         Recursively convert numpy objects in the given object to their Python counterparts.
         Converts numpy.ndarrays to Python lists and numpy.int64 to Python int.
         """
-        if isinstance(obj, np.ndarray):
-            return obj.tolist()
-        elif isinstance(obj, np.int64):
-            return int(obj)
-        elif isinstance(obj, dict):
-            return {k: BPSP.convert_ndarrays(v) for k, v in obj.items()}
-        elif isinstance(obj, list):
-            return [BPSP.convert_ndarrays(item) for item in obj]
-        else:
-            return obj
+        pass
 
     @property
     def car_sequence(self):
@@ -131,7 +121,7 @@ class BPSP(Problem):
         list[int]
             The current sequence of car IDs. Each ID appears exactly twice in the sequence.
         """
-        return self._car_sequence
+        pass
 
     @car_sequence.setter
     def car_sequence(self, sequence):
@@ -154,17 +144,7 @@ class BPSP(Problem):
             If any of the validation checks fail, a ValueError is raised with an appropriate error message.
 
         """
-        # Check if each car ID appears exactly twice
-        unique_ids, counts = np.unique(sequence, return_counts=True)
-        if not all(count == 2 for count in counts):
-            raise ValueError("Each car ID must appear exactly twice in the sequence.")
-
-        # Check if range of car IDs is continuous
-        if len(unique_ids) != (max(unique_ids) + 1):
-            raise ValueError("The range of car IDs must be continuous.")
-
-        # If all checks pass, assign the sequence to the private attribute
-        self._car_sequence = sequence
+        pass
 
     @staticmethod
     def random_instance(**kwargs):
@@ -188,30 +168,7 @@ class BPSP(Problem):
             BPSP
                 A random instance of the BPSP problem, based on the shuffled sequence of cars.
         """
-
-        # Extract the number of cars and the seed from the provided keyword arguments.
-        num_cars = kwargs.get("num_cars")
-        seed = kwargs.get("seed", None)  # Default value is None if not provided.
-
-        # Assert that the number of cars is greater than 0.
-        assert num_cars > 0, "The number of cars must be greater than 0."
-
-        # Generate a list with two occurrences of each car ID, i.e., [0, 1, ..., n, 0, 1, ..., n].
-        car_sequence = np.array(list(range(num_cars)) + list(range(num_cars)))
-
-        # Create a new instance of the default random number generator.
-        rng = np.random.default_rng(seed)
-
-        # Apply the Fisher-Yates shuffle to the car_sequence.
-        # Start from the end of the list and swap the current element with a randomly chosen earlier element.
-        for i in range(len(car_sequence) - 1, 0, -1):
-            # Select a random index between 0 and i (inclusive) using the rng instance.
-            j = rng.integers(0, i + 1)
-            # Swap the elements at indices i and j.
-            car_sequence[i], car_sequence[j] = car_sequence[j], car_sequence[i]
-
-        # Return a BPSP instance using the shuffled car_sequence.
-        return BPSP(car_sequence)
+        pass
 
     @property
     def car_pos(self):
@@ -230,27 +187,7 @@ class BPSP(Problem):
             of the two occurrences. For example, for a sequence [0, 1, 0, 1], the
             output would be {0: (0, 2), 1: (1, 3)}.
         """
-
-        # Initialize an empty dictionary to store car positions.
-        car_pos = {}
-
-        # Enumerate through each car ID in the sequence to track its positions.
-        for idx, car in enumerate(self.car_sequence):
-            # Convert the car to int type (assuming it's of type np.int64 or similar)
-            car_key = int(car)
-
-            # If the car ID is already in the dictionary, append the new position.
-            if car_key in car_pos:
-                car_pos[car_key].append(idx)
-            # If this is the first occurrence of the car ID, initialize a list with the position.
-            else:
-                car_pos[car_key] = [idx]
-
-        # Convert the lists of positions to tuples for a consistent output format.
-        for car_key, positions in car_pos.items():
-            car_pos[car_key] = tuple(positions)
-
-        return car_pos
+        pass
 
     @property
     def graph(self):
@@ -271,52 +208,7 @@ class BPSP(Problem):
         The interaction strength is determined based on how many times the cars appeared
         in the sequence before the current pair.
         """
-
-        # Number of distinct cars in the sequence.
-        num_cars = int(len(self.car_sequence) / 2)
-
-        # A list to count occurrences of each car as the sequence is processed.
-        car_occurrences = [0] * num_cars
-
-        # Dictionary to hold edges and their weights.
-        graph = {}
-
-        # Helper function to add or update an edge in the graph.
-        def add_edge(u, v, weight):
-            # Sort the vertices to maintain a consistent edge representation.
-            edge = (u, v)  # if u < v else (v, u)
-            # Add the weight or update the existing weight of the edge.
-            graph[edge] = graph.get(edge, 0) + weight
-
-        # Process each pair of cars in the sequence.
-        for i in range(len(self.car_sequence) - 1):
-            # Get the current car pair.
-            car1, car2 = self.car_sequence[i], self.car_sequence[i + 1]
-
-            # Get the occurrences of the cars in the sequence so far.
-            occ_car1, occ_car2 = car_occurrences[car1], car_occurrences[car2]
-
-            # Calculate the interaction weight based on car occurrences.
-            weight = (-1) ** (occ_car1 + occ_car2 + 1)
-
-            # Add or update the graph with the edge and its weight.
-            add_edge(car1, car2, weight)
-
-            # Update the occurrence count for the first car of the current pair.
-            car_occurrences[car1] += 1
-
-        # Construct the final Ising graph with non-zero weights.
-        ising_graph = nx.Graph()
-
-        # Add edges without self-loops to the graph.
-        for (u, v), weight in graph.items():
-            if u != v:
-                ising_graph.add_edge(u, v, weight=weight)
-
-        # Ensure all car nodes are in the graph, even if they don't have any edges.
-        ising_graph.add_nodes_from(range(num_cars))
-
-        return ising_graph
+        pass
 
     @property
     def docplex_bpsp_model(self):
@@ -347,36 +239,7 @@ class BPSP(Problem):
         Model
             A CPLEX model instance representing the BPSP, ready to be solved.
         """
-
-        mdl = Model("BPSP_Problem")
-        sequence = self.car_sequence
-        car_pos = self.car_positions
-
-        # Dictionary for storing the paint value for car 'x' at position 'j'.
-        w_vars = {
-            f"{w}_{i}": mdl.binary_var(name=f"w_{w}_{i}")
-            for i, w in enumerate(sequence)
-        }
-
-        # This loop adds the constraint that a particular car cannot have the same paint
-        # at both occurrences in the paint sequence. If the first occurrence is 0, the other has to
-        # be 1 and vice-versa.
-        for car, positions in car_pos.items():
-            w_key1, w_key2 = f"{car}_{positions[0]}", f"{car}_{positions[1]}"
-            mdl.add_constraint(w_vars[w_key1] + w_vars[w_key2] == 1)
-
-        # Encode the objective function: sum_i^2n-1 |paint[i] - paint[i+1]|. Since docplex accepts abs operator,
-        # you can directly utilize it for the objective. This makes the model simpler than in Gurobi.
-        w_keys = list(w_vars.keys())
-        objective_function = mdl.sum(
-            mdl.abs(w_vars[w_keys[i]] - w_vars[w_keys[i + 1]])
-            for i in range(len(w_keys) - 1)
-        )
-
-        # Set the objective to minimize.
-        mdl.minimize(objective_function)
-
-        return mdl
+        pass
 
     @property
     def qubo(self):
@@ -393,23 +256,7 @@ class BPSP(Problem):
             The QUBO encoding of the BPSP. This is a representation that describes
             the quadratic objective function over binary variables.
         """
-
-        # Iterate over edges (with weight) and store accordingly
-        terms = []
-        weights = []
-
-        # Here, we use self.bpsp_graph to gather terms and weights.
-        for u, v, edge_weight in self.bpsp_graph.edges(data="weight"):
-            terms.append([u, v])
-
-            weights.append(edge_weight)
-
-        return QUBO(
-            self.bpsp_graph.number_of_nodes(),
-            terms,
-            weights,
-            self.problem_instance,
-        )
+        pass
 
     def solve_cplex(self):
         """
@@ -424,31 +271,7 @@ class BPSP(Problem):
             A tuple where the first element is a list containing the paint choices
             (0 for blue, 1 for red) and the second element is the objective value.
         """
-
-        # Retrieve the model for BPSP
-        model = self.docplex_bpsp_model
-
-        # Solve the BPSP using CPLEX
-        model.solve()
-
-        # Check the status of the solution
-        status = model.solve_details.status
-        if status != "integer optimal solution":
-            print(status)
-
-        # Extract the solution values representing paint choices
-        solution = [
-            int(np.round(model.solution.get_value(var)))
-            for var in model.iter_binary_vars()
-        ]
-
-        # Get the objective value of the solution
-        diff_sum = lambda lst: sum(
-            abs(lst[i] - lst[i + 1]) for i in range(len(lst) - 1)
-        )
-        objective_value = diff_sum(solution)
-        # Return the paint choices and their corresponding objective value
-        return solution, objective_value
+        pass
 
     def paintseq_from_bits(self, bitstring):
         """
@@ -470,27 +293,7 @@ class BPSP(Problem):
             A tuple where the first element is a list representing the paint sequence
             (0 for blue, 1 for red) and the second element is the number of paint swaps.
         """
-
-        # Convert the input string colors to a list of integers
-        colors = [int(color) for color in bitstring]
-
-        # Initialize the paint sequence with zeros
-        paint_sequence = [0 for _ in range(2 * len(colors))]
-
-        # Fill the paint sequence based on the input colors and car positions
-        for car, color in enumerate(colors):
-            pos1, pos2 = self.car_positions[car]
-
-            paint_sequence[pos1] = color
-            paint_sequence[pos2] = 1 - color  # The opposite color
-
-        # Compute the number of paint swaps in the sequence
-        color_swaps = sum(
-            abs(paint_sequence[i] - paint_sequence[i + 1])
-            for i in range(len(paint_sequence) - 1)
-        )
-
-        return paint_sequence, color_swaps
+        pass
 
     def solve_redfirst(self):
         """
@@ -511,26 +314,7 @@ class BPSP(Problem):
             1. A list representing the paint sequence with '1' indicating Red and '0' indicating Blue.
             2. An integer representing the total number of paint swaps in the sequence.
         """
-
-        # Dictionary to keep track of whether a car has been painted or not
-        cars_painted = defaultdict(bool)
-
-        # Create the paint sequence
-        paint_sequence = []
-        for car in self.car_sequence:
-            if not cars_painted[car]:
-                paint_sequence.append(1)
-                cars_painted[car] = True
-            else:
-                paint_sequence.append(0)
-
-        # Compute the number of color swaps in the sequence
-        color_swaps = sum(
-            abs(paint_sequence[i] - paint_sequence[i + 1])
-            for i in range(len(self.car_sequence) - 1)
-        )
-
-        return paint_sequence, color_swaps
+        pass
 
     def solve_greedy(self):
         """
@@ -554,33 +338,7 @@ class BPSP(Problem):
             1. A list representing the paint sequence with '1' indicating Red and '0' indicating Blue.
             2. An integer representing the total number of paint swaps in the sequence.
         """
-
-        # Dictionary to keep track of whether a car has been painted or not
-        cars_painted = defaultdict(bool)
-
-        # List to store the paint sequence
-        paint_sequence = []
-
-        # Variable to keep track of the last used color
-        last_color = 0
-
-        # Create the paint sequence
-        for car in self.car_sequence:
-            if not cars_painted[car]:
-                if paint_sequence:  # if paint_sequence is not empty
-                    last_color = paint_sequence[-1]
-                paint_sequence.append(last_color)
-                cars_painted[car] = True
-            else:
-                paint_sequence.append(1 - paint_sequence[self.car_positions[car][0]])
-
-        # Compute the number of color swaps in the sequence
-        color_swaps = sum(
-            abs(paint_sequence[i] - paint_sequence[i + 1])
-            for i in range(len(self.car_sequence) - 1)
-        )
-
-        return paint_sequence, color_swaps
+        pass
 
     def plot_paint_sequence(self, paint_sequence, ax=None):
         """
@@ -608,45 +366,4 @@ class BPSP(Problem):
         represent the paint sequence of cars. The plot's size is dynamically adjusted based on
         the number of cars.
         """
-
-        # Define color mapping for 0s and 1s in the paint_sequence to 'blue' and 'red' respectively
-        color_map = {0: "#48cae4", 1: "#f25c54"}  # shades of blue and red
-        plot_colors = [color_map[color] for color in paint_sequence]
-
-        # Dynamically determine the width of the figure based on the number of cars in self.car_sequence
-        fig_width = (
-            self.car_sequence.size * 0.8
-        )  # This provides each bar approximately 0.8 inch width
-
-        # If no ax (subplot) is provided, create a new figure with the determined width
-        if ax is None:
-            fig, ax = plt.subplots(figsize=(fig_width, 2))
-        else:
-            fig = ax.get_figure()
-
-        # Plot bars for each car, colored based on the paint_sequence
-        ax.bar(
-            range(len(self.car_sequence)),
-            np.ones_like(self.car_sequence),
-            color=plot_colors,
-            width=1,
-            align="center",
-        )
-        ax.set_xlim(
-            -0.5, len(self.car_sequence) - 0.5
-        )  # Set x limits to tightly fit bars
-        ax.set_ylim(
-            0, 1
-        )  # Set y limits from 0 to 1 as the bars have a fixed height of 1
-        ax.yaxis.set_visible(False)  # Hide the y-axis as it's not relevant
-
-        # Set x-ticks to indicate car numbers and label them as "Car 3", "Car 2", "Car 2", etc.
-        ax.set_xticks(range(len(self.car_sequence)))
-        ax.set_xticklabels([f"Car {int(car)}" for car in self.car_sequence])
-
-        # Hide the top, right, and left spines for cleaner visuals
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_visible(False)
-
-        return fig, ax
+        pass

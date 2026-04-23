@@ -77,29 +77,17 @@ class QAOABenchmark:
     @property
     def difference(self):
         "The difference between the values of the benchmarked QAOA object and the values of the reference QAOA object."
-        if self.values is None:
-            raise Exception(
-                "You must run the benchmark before calculating the difference"
-            )
-        if self.values_reference is None:
-            raise Exception(
-                "You must run the reference before calculating the difference"
-            )
-        if self.values.shape != self.values_reference.shape:
-            raise Exception(
-                "The ranges and number of points of the values and reference values must be the same"
-            )
-        return self.values - self.values_reference
+        pass
 
     @property
     def difference_mean(self):
         "The mean of the difference between the values of the benchmarked QAOA object and the values of the reference QAOA object."
-        return np.mean(self.difference)
+        pass
 
     @property
     def difference_std(self):
         "The standard deviation of the difference between the values of the benchmarked QAOA object and the values of the reference QAOA object."
-        return np.std(self.difference)
+        pass
 
     def __assert_run_inputs(
         self,

@@ -178,12 +178,7 @@ def reduce_matrices(
     def expand_and_reduce(
         op1_tuple: Tuple[np.ndarray, Wires], op2_tuple: Tuple[np.ndarray, Wires]
     ):
-        mat1, wires1 = op1_tuple
-        mat2, wires2 = op2_tuple
-        expanded_wires = wires1 + wires2
-        mat1 = qml.math.expand_matrix(mat1, wires1, wire_order=expanded_wires)
-        mat2 = qml.math.expand_matrix(mat2, wires2, wire_order=expanded_wires)
-        return reduce_func(mat1, mat2), expanded_wires
+        pass
 
     reduced_mat, final_wires = reduce(expand_and_reduce, mats_and_wires_gen)
 
